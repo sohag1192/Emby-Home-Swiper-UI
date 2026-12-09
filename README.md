@@ -8,7 +8,8 @@
 [![Download Latest ZIP](https://img.shields.io/badge/Download-Release%20ZIP-10b981?style=flat-square&logo=archivebox&logoColor=white)](https://github.com/sohag1192/Emby-Home-Swiper-UI/releases/latest/download/Emby-Home-Swiper-UI.zip)
 ![GitHub stars](https://img.shields.io/github/stars/sohag1192/Emby-Home-Swiper-UI?style=flat-square&color=gold)
 ![GitHub forks](https://img.shields.io/github/forks/sohag1192/Emby-Home-Swiper-UI?style=flat-square&color=blue)
-![Emby Version](https://img.shields.io/badge/Emby%20Web-4.9.1.80%20--%204.10.2.0+-52B54B?style=flat-square&logo=emby&logoColor=white)
+![Emby Version](https://img.shields.io/badge/Emby%20Web-4.9.1.80%20--%204.10.3.0+-52B54B?style=flat-square&logo=emby&logoColor=white)
+![Tested Status](https://img.shields.io/badge/Tested%20on%20Emby-4.10.3.0%20Working-10b981?style=flat-square&logo=emby&logoColor=white)
 ![Jellyfin Version](https://img.shields.io/badge/Jellyfin%20Web-10.8.x%20--%2010.11.x+-AA5CC3?style=flat-square&logo=jellyfin&logoColor=white)
 ![UI / UX Overhaul](https://img.shields.io/badge/UI%2FUX%20Overhaul-v3%20Cyber--Glass-06b6d4?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
@@ -34,6 +35,7 @@ Engineered with **zero external dependencies** and pure native ES6 JavaScript, i
 - 📢 **Item Detail Announcement Suite (`text_sider`):** 6 responsive notification styles (Aurora VIP Cards, Cyber Neon Tickers, Multi-Slide Carousels, Maintenance Warning Boxes) for media detail pages (`#!/item?id=...`).
 - 🍇 **Dedicated Jellyfin Web Client Support:** Tailored CSS themes, JavaScript carousel engine, and automatic setup scripts for Jellyfin 10.8.x – 10.11.x+.
 - ✍️ **Bengali Typography Optimization:** Full integration for Google Font 'Hind Siliguri', fixing broken compound glyphs, symmetrical flex centering, and emoji wrap overflow.
+- ✅ **Verified Compatibility:** Tested and confirmed working on **Emby Server / Web `4.10.3.0`** (alongside `4.9.1.80` – `4.10.x+`) and **Jellyfin Web `10.8.x` – `10.11.x+`**.
 
 ---
 

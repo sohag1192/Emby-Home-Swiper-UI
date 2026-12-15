@@ -263,8 +263,10 @@
         const toast = document.createElement("div");
         toast.className = `sn-player-toast sn-toast-${type}`;
 
-        const iconSvg = type === "success" 
+        const iconSvg = type === "success"
             ? `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`
+            : type === "error"
+            ? `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#f43f5e" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`
             : `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#06b6d4" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
 
         toast.innerHTML = `
@@ -761,6 +763,10 @@
                 border-left-color: #10b981 !important;
                 box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 20px rgba(16, 185, 129, 0.25) !important;
             }
+            .sn-player-toast.sn-toast-error {
+                border-left-color: #f43f5e !important;
+                box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 20px rgba(244, 63, 94, 0.3) !important;
+            }
             .sn-player-toast.sn-toast-visible {
                 transform: translateX(0) scale(1) !important;
                 opacity: 1 !important;
@@ -779,6 +785,17 @@
             .sn-toast-success .sn-toast-beacon {
                 background: #10b981 !important;
                 box-shadow: 0 0 10px #10b981 !important;
+            }
+            .sn-toast-error .sn-toast-beacon {
+                background: #f43f5e !important;
+                box-shadow: 0 0 10px #f43f5e !important;
+            }
+            #ExternalPlayersBtns .detailButton:focus-visible,
+            .sn-player-tool-btn:focus-visible,
+            .sn-player-hud-toggle:focus-visible {
+                outline: 2px solid #06b6d4 !important;
+                outline-offset: 2px !important;
+                box-shadow: 0 0 16px rgba(6, 182, 212, 0.65) !important;
             }
             @media (max-width: 600px) {
                 #sn-player-toast-container {
@@ -917,11 +934,18 @@
             };
         }
 
-        // Attach event listeners for player buttons
+        // Attach event listeners for player buttons with unified error-safe wrapper
         playBtns.forEach(btn => {
             const btnEle = document.querySelector(`#${btn.id}`);
             if (btnEle) {
-                btnEle.onclick = btn.onClick;
+                btnEle.onclick = async function (evt) {
+                    try {
+                        await btn.onClick.call(this, evt);
+                    } catch (err) {
+                        console.error(`[embyLaunchPlayer] ${btn.title} failed:`, err);
+                        showToast(`Failed to launch ${btn.title}: ${err?.message || "No playable source"}`, "error", 3200);
+                    }
+                };
             }
         });
 

@@ -959,12 +959,6 @@ div.swiper {
 	--swiper-navigation-size: 20px;
 }
 
-div.swiper-pagination-bullet-active {
-	height: 34px;
-	box-shadow: 0px 0px 18px rgba(6, 182, 212, 0.75);
-	background: #06b6d4 !important;
-}
-
 div.swiper-pagination-bullets.swiper-pagination-horizontal {
 	left: calc(3.4vw + min(0.72em, max(0.48em, 1.78vw))) !important;
 	text-align: left;
@@ -1059,31 +1053,6 @@ div.mySwiper {
 
 .section00.hideThumbs div.mySwiper {
 	display: none !important;
-}
-
-.hitcounter-link {
-	position: absolute;
-	right: clamp(0.8rem, 2.6vw, 2rem);
-	bottom: clamp(0.8rem, 2.4vw, 1.6rem);
-	z-index: 8;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	opacity: 0.85;
-	transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.hitcounter-link:hover {
-	opacity: 1;
-	transform: translateY(-2px);
-}
-
-.hitcounter-link img {
-	display: block;
-	width: clamp(112px, 10vw, 150px);
-	height: auto;
-	border-radius: 6px;
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
 .mySwiper .swiper-slide {
@@ -1782,6 +1751,42 @@ div.mySwiper {
 	flex-direction: column;
 }
 
+/* Enhanced UX: Tactile Press, Keyboard Focus Rings & Reduced Motion */
+.custom .banner-item-play:active,
+.custom .banner-item-more:active {
+	transform: translateY(0) scale(0.97) !important;
+	transition-duration: 0.08s !important;
+}
+
+.custom .banner-item-play:focus-visible,
+.custom .banner-item-more:focus-visible,
+div.swiper-button-next:focus-visible,
+div.swiper-button-prev:focus-visible,
+div.swiper-pagination-bullet:focus-visible,
+.mySwiper .swiper-slide:focus-visible {
+	outline: 2px solid #06b6d4 !important;
+	outline-offset: 2px !important;
+	box-shadow: 0 0 20px rgba(6, 182, 212, 0.75) !important;
+	opacity: 1 !important;
+}
+
+.custom>* {
+	will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.banner-top-badge::before,
+	.misty-glow-ring {
+		animation: none !important;
+	}
+	.custom>*,
+	.custom button,
+	.mySwiper .swiper-slide,
+	.banner-meta .banner-meta-pill {
+		transition-duration: 0.01ms !important;
+	}
+}
+
 /* Modern Loading Screen */
 .misty-loading {
 	z-index: 99999999;
@@ -2415,13 +2420,14 @@ div.dialogContainer {
 		var element = document.createElement("div");
 		element.className = "verticalSection verticalSection-cards section00 hideThumbs focusable emby-scrollbuttons-scroller";
 		element.setAttribute("data-focusabletype", "nearest");
+		const serverOrigin = encodeURIComponent((typeof window !== 'undefined' && window.location && window.location.origin) ? window.location.origin : 'http://100.100.100.6:8096');
 		element.innerHTML = `
 <div class="padded-top-focusscale padded-bottom-focusscale padded-left padded-left-page padded-right emby-scroller hiddenScrollX scrollFrameX" data-mousewheel="false" data-focusscroll="true" style="height: inherit;">
    <div style="--swiper-navigation-color: #fff; --swiper-pagination-color: #fff" class="swiper mySwiper-main">
       <div class="swiper-wrapper">
       </div>
-      <div class="swiper-button-next swiper-main-button"></div>
-      <div class="swiper-button-prev swiper-main-button"></div>
+      <div class="swiper-button-next swiper-main-button" role="button" aria-label="Next library slide"></div>
+      <div class="swiper-button-prev swiper-main-button" role="button" aria-label="Previous library slide"></div>
       <div class="swiper-pagination"></div>
    </div>
    <div thumbsSlider="" class="swiper mySwiper" data-focusabletype="nearest">
@@ -2429,7 +2435,7 @@ div.dialogContainer {
       </div>
    </div>
    <a class="hitcounter-link" href="https://hitscounter.dev/" target="_blank" rel="noopener noreferrer" aria-label="Visitor counter">
-      <img src="https://hitscounter.dev/api/hit?url=http%3A%2F%2F100.100.100.6%3A8096%2F&label=Visitors&icon=graph-up&color=%23ffc107&message=&style=flat&tz=Asia%2FDhaka" alt="Visitor Counter" loading="lazy" decoding="async">
+      <img src="https://hitscounter.dev/api/hit?url=${serverOrigin}&label=Visitors&icon=graph-up&color=%23ffc107&message=&style=flat&tz=Asia%2FDhaka" alt="Visitor Counter" loading="lazy" decoding="async">
    </a>
 </div>
 `;
@@ -2522,11 +2528,11 @@ div.dialogContainer {
       ${subtitle ? `<div class="subtitle" data-swiper-parallax="-200">${subtitle}</div>` : ``}
       ${overview ? `<div class="text" data-swiper-parallax="-100"><p>${overview}</p></div>` : ``}
       <div class="morebutton" data-focusabletype="nearest">
-         <button id="${detail.Id}" data-parentid="${datas.Id}" class="banner-item-play" tabindex="-1">
+         <button id="${detail.Id}" data-parentid="${datas.Id}" class="banner-item-play" aria-label="Play ${title}" tabindex="-1">
             <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
             <span>PLAY</span>
          </button>
-         <button id="${detail.Id}" class="banner-item-more" tabindex="-1">
+         <button id="${detail.Id}" class="banner-item-more" aria-label="View details for ${title}" tabindex="-1">
             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
             <span>MORE</span>
          </button>
@@ -2731,7 +2737,7 @@ div.dialogContainer {
 			grabCursor: true,
 			watchSlidesProgress: true,
 			keyboard: {
-				enabled: false,
+				enabled: true,
 				onlyInViewport: true,
 			},
 			autoplay: {
@@ -2814,6 +2820,8 @@ div.dialogContainer {
 							stopOnLastSlide: true,
 						};
 						activeSwiper.autoplay?.start();
+						let activemorebutton = activeSwiper.slides?.[activeSwiper.activeIndex]?.querySelectorAll(".morebutton button") || [];
+						activemorebutton.forEach((button) => button.setAttribute("tabindex", "0"));
 					}
 				}.bind(this),
 			},

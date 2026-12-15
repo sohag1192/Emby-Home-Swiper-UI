@@ -879,9 +879,9 @@ div.swiper-button-prev:hover {
 div.swiper-button-next,
 div.swiper-button-prev {
 	border-radius: 50%;
-	width: calc(var(--swiper-navigation-size) + 2.5em);
-	height: calc(var(--swiper-navigation-size) + 2.5em);
-	margin-top: calc(0px - ((var(--swiper-navigation-size) + 2.5em) / 2));
+	width: 44px;
+	height: 44px;
+	margin-top: -22px;
 	box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.7);
 	-webkit-backdrop-filter: blur(14px) saturate(1.3);
 	backdrop-filter: blur(14px) saturate(1.3);
@@ -968,7 +968,7 @@ div.swiper {
 	--swiper-theme-color: #06b6d4;
 	--swiper-pagination-color: #06b6d4 !important;
 	--swiper-pagination-bottom: 0;
-	--swiper-navigation-sides-offset: 30px;
+	--swiper-navigation-sides-offset: 14px;
 	--swiper-pagination-bullet-border-radius: 10px;
 	--swiper-pagination-bullet-inactive-color: rgba(255, 255, 255, 0.5);
 	--swiper-pagination-bullet-inactive-opacity: 0.6;
@@ -979,7 +979,7 @@ div.swiper {
 }
 
 div.swiper-pagination-bullets.swiper-pagination-horizontal {
-	left: calc(3.4vw + min(0.72em, max(0.48em, 1.78vw))) !important;
+	left: max(70px, calc(3.8vw + 1em)) !important;
 	text-align: left;
 }
 
@@ -1036,7 +1036,7 @@ div.swiper-button-prev {
 	color: #fff;
 	box-sizing: border-box;
 	padding-bottom: 40px;
-	padding-left: calc(3.4vw + min(0.72em, max(0.48em, 1.78vw)));
+	padding-left: max(70px, calc(3.8vw + 1em));
 	position: absolute;
 	left: 0;
 	bottom: 10px;
@@ -1344,7 +1344,7 @@ div.mySwiper {
 .banner-top-badge-wrap {
 	position: absolute;
 	top: clamp(4.2rem, 6.8vw, 7.2rem);
-	left: calc(3.4vw + min(0.72em, max(0.48em, 1.78vw)));
+	left: max(70px, calc(3.8vw + 1em));
 	z-index: 5;
 	display: inline-flex;
 	align-items: center;

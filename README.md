@@ -44,21 +44,21 @@
 
 ## 🆕 Changelog & Recent Fixes
 
-### 🚀 Latest Updates (UI/UX & Reliability)
-- **Tested on Emby `4.10.3.0`:** Verified 100% compatible across Home Swiper V3, V2, Ratings+Year, and External Player HUD v2.
+### 🚀 Latest Updates (UI/UX, Live `crx` Sync & Reliability)
+- **Tested on Emby `4.10.3.0`:** Verified live on Emby Web `4.10.3.0` with zero console/network errors across the Home Banner Carousel and External Player HUD.
+- **Home Swiper V3 Synced from Live `crx` (`v13`):**
+  - Added unified **"Latest Added"** hero deck (`isLatestDeck`) across all permitted libraries using parallel API loading and `DateLastContentAdded,DateCreated` sorting (up to 30 latest items, 3s rotation, 30s smart cache TTL).
+  - Upgraded UI to `9999px` frosted pills, dynamic vertical pagination bullets (`dynamicBullets: true`), sleeker synopsis typography clamping (`3` lines desktop / `2` lines mobile), and auto-hiding fallback if `hitcounter` is offline.
+  - Fixed left `<` navigation arrow overlapping titles/logos on 1280×720 viewports by tightening arrow size (`44px`) and adding horizontal gutter clearance (`70px`).
 - **UX & Accessibility Polish (`v3` & `v2`):**
-  - Enabled keyboard arrow-key navigation (`keyboard: { enabled: true }`) and fixed initial slide `tabindex` so `PLAY` / `MORE` buttons work immediately with Tab or TV D-pad remotes.
-  - Added crisp Cyber-Glass `:focus-visible` glow rings, `:active` tactile press animations, ARIA labels, and `@media (prefers-reduced-motion: reduce)` support.
-  - Cleaned duplicate CSS rules in `customCss` and switched V3 visitor counter tracking to use dynamic `window.location.origin`.
-- **External Player Error Resilience (`emby-player/v2`):**
-  - Added `sn-toast-error` alerts and unified `try...catch` click error handling across all player launchers instead of silent failures.
-  - Fixed `ApiClient._serverInfo.UserId` crashes using `ApiClient.getCurrentUserId()` fallback and added multi-event mounting (`viewbeforeshow`, `viewshow`, `hashchange`).
-- **Playback & Script Fixes:**
-  - Fixed RequireJS `playbackManager` crash in `playlistener` on `PLAY` button clicks and restored `morelistener` across V1, V2, and V3 scripts.
-  - Fixed `ApiClient.serverId()` safety check in `Jellyfin/jellyfin/main.js`.
-- **Repository & Assets Cleanup:**
-  - Upgraded `home-swiper-v2/home_rating with year.js` to the Cyber-Glass UI system.
-  - Fixed Bengali spelling/phrasing in `text_sider/` templates and removed obsolete files (`emby-player/v1`, `home-swiper-v1.js`, `index_integrated.html`, `RELEASE_NOTES.md`, duplicate READMEs & screenshots).
+  - Enabled keyboard arrow navigation (`keyboard: { enabled: true }`) and fixed initial slide `tabindex` so `PLAY` / `MORE` buttons work immediately with Tab or TV D-pad remotes.
+  - Added Cyber-Glass `:focus-visible` glow rings, `:active` tactile press animations, ARIA labels, and `@media (prefers-reduced-motion: reduce)` support.
+- **External Player HUD (`emby-player/v2`):**
+  - Synced live `crx` SPA lifecycle observer (`getMainDetailButtons`, `scheduleMount`, `initObserver`, `getCurrentItemId`) so player buttons reliably re-mount across Season/Episode transitions.
+  - Added `sn-toast-error` alerts, unified `try...catch` click error handling, `:focus-visible` rings, null-safe `ApiClient` guards, and wider grid cells (`156px` min) so player names never clip.
+- **Core Fixes & Cleanup:**
+  - Fixed RequireJS `playbackManager` crash in `playlistener` and restored `morelistener` across V1, V2, and V3 scripts; fixed `ApiClient.serverId()` safety check in `Jellyfin/jellyfin/main.js`.
+  - Upgraded `home-swiper-v2/home_rating with year.js` to Cyber-Glass UI, updated Bengali copy in `text_sider/`, updated `screenshots/screenshot1.png`, and removed obsolete files.
 
 ---
 
@@ -155,13 +155,13 @@ Edit `HomeSwiper.start()` at the top of `home.js` to customize sorting, library 
 
 ```javascript
 this.itemQuery = {
-    IncludeItemTypes: "Movie,Series", // "Movie", "Series", "BoxSet"
-    SortBy: "DateCreated",            // "DateCreated", "PremiereDate", "CommunityRating", "Random"
+    IncludeItemTypes: "Movie,Series",          // "Movie", "Series", "BoxSet"
+    SortBy: "DateLastContentAdded,DateCreated", // Shows new episodes & movies first
     SortOrder: "Descending",
-    Limit: 10
+    Limit: 30
 };
-this.slideDelay = 6000; // Rotation interval in ms (6000 = 6s)
-this.showItemNum = 10;  // Slides per category
+this.slideDelay = 3000; // Rotation interval in ms (3000 = 3s)
+this.showItemNum = 30;  // Slides per category
 ```
 
 ---

@@ -34,7 +34,7 @@
     const useRealFileName = false;
 
     // Internal constants & storage keys
-    let isEmby = "";
+    let isEmby = typeof Emby !== "undefined" || (window.ApiClient && window.ApiClient.appName !== "Jellyfin Web");
     const mark = "embyLaunchPotplayer";
     const playBtnsWrapperId = "ExternalPlayersBtns";
     const lsKeys = {
@@ -238,14 +238,14 @@
 
     const fileNameReg = /.*[\\/]|(\?.*)?$/g;
     const selectors = {
-        embyMediaInfoDiv: "div[is='emby-scroller']:not(.hide) .mediaInfo:not(.hide)",
+        embyMediaInfoDiv: ".mediaInfo:not(.hide), div[is='emby-scroller']:not(.hide) .mediaInfo:not(.hide)",
         jellfinMediaInfoDiv: ".itemMiscInfo-primary:not(.hide)",
-        embyBtnManualRecording: "div[is='emby-scroller']:not(.hide) .btnManualRecording:not(.hide)",
+        embyBtnManualRecording: ".btnManualRecording:not(.hide), div[is='emby-scroller']:not(.hide) .btnManualRecording:not(.hide)",
         jellfinBtnCancelTimer: ".btnCancelTimer:not(.hide)",
-        embyMainDetailButtons: "div[is='emby-scroller']:not(.hide) .mainDetailButtons",
-        jellfinMainDetailButtons: "div.itemDetailPage:not(.hide) div.detailPagePrimaryContainer",
-        selectSubtitles: "div[is='emby-scroller']:not(.hide) select.selectSubtitles",
-        selectSource: "div[is='emby-scroller']:not(.hide) select.selectSource:not([disabled])",
+        embyMainDetailButtons: ".itemView:not(.page-hidden) .mainDetailButtons, div[is='emby-scroller']:not(.hide) .mainDetailButtons, .mainDetailButtons",
+        jellfinMainDetailButtons: "div.itemDetailPage:not(.hide) div.detailPagePrimaryContainer, .detailPagePrimaryContainer",
+        selectSubtitles: "select.selectSubtitles, div[is='emby-scroller']:not(.hide) select.selectSubtitles",
+        selectSource: "select.selectSource:not([disabled]), div[is='emby-scroller']:not(.hide) select.selectSource:not([disabled])",
     };
 
     /**
@@ -420,7 +420,7 @@
             .sn-player-grid {
                 width: 100% !important;
                 display: grid !important;
-                grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)) !important;
+                grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)) !important;
                 gap: 10px !important;
                 box-sizing: border-box !important;
                 transition: all 0.25s ease !important;
@@ -826,7 +826,7 @@
             playBtnsWrapper.remove();
         }
 
-        let mainDetailButtons = document.querySelector(selectors.embyMainDetailButtons);
+        let mainDetailButtons = getMainDetailButtons();
 
         function generateButtonHTML({ id, title, desc, iconId, badge }) {
             return `
@@ -897,12 +897,8 @@
 
         buttonHtml += `</div>`;
 
-        if (!isEmby) {
-            mainDetailButtons = document.querySelector(selectors.jellfinMainDetailButtons);
-        }
-
         if (!mainDetailButtons) {
-            mainDetailButtons = document.querySelector(".mainDetailButtons, .detailPagePrimaryContainer");
+            mainDetailButtons = getMainDetailButtons();
         }
         if (!mainDetailButtons) return;
 
@@ -1021,17 +1017,28 @@
         return !!mediaInfoDiv || !!btnManualRecording || !!document.querySelector(".mainDetailButtons");
     }
 
+    function getCurrentItemId() {
+        try {
+            const hash = window.location.hash || "";
+            const search = window.location.search || "";
+            const hashQuery = hash.includes("?") ? hash.substring(hash.indexOf("?")) : "";
+            const params = new URLSearchParams(hashQuery || search);
+            const id = params.get("id");
+            if (id) return id;
+        } catch (e) {}
+        const match = /[?&]id=([A-Za-z0-9_-]+)/i.exec(window.location.href);
+        return match ? match[1] : null;
+    }
+
     async function getItemInfo() {
-        const userId = typeof ApiClient !== "undefined" && (ApiClient.getCurrentUserId ? ApiClient.getCurrentUserId() : (ApiClient._serverInfo?.UserId || ""));
+        let userId = typeof ApiClient !== "undefined" && ((ApiClient.getCurrentUserId && ApiClient.getCurrentUserId()) || ApiClient._serverInfo?.UserId);
         if (!userId) {
             throw new Error("User ID not available from ApiClient");
         }
-        let match = window.location.hash.match(/[?&]id=([a-zA-Z0-9_-]+)/i);
-        let itemId = match ? match[1] : (window.location.search.match(/[?&]id=([a-zA-Z0-9_-]+)/i)?.[1] || "");
+        let itemId = getCurrentItemId();
         if (!itemId) {
             throw new Error("Item ID not found in URL");
         }
-
         let response = await ApiClient.getItem(userId, itemId);
         if (!response) {
             throw new Error("Item not found");
@@ -1456,55 +1463,101 @@
     }
 
     /* -------------------------------------------------------------------------- */
-    /* Emby & Jellyfin Route Listener Lifecycle                                   */
+    /* Emby & Jellyfin Route Listener Lifecycle (Fixed SPA Navigation & Reload)   */
     /* -------------------------------------------------------------------------- */
 
-    function checkAndMount() {
-        if (isEmby === "") {
-            isEmby = window.location.href.includes("/web/") || !!document.querySelector(".emby-button, .headerTop");
-        }
-        const isItemPage = window.location.hash.includes("item?id=") || window.location.hash.includes("/item/") || window.location.search.includes("id=");
-        if (isItemPage) {
-            if (showFlag()) {
-                init();
-            } else {
-                const mutation = new MutationObserver(function () {
-                    if (showFlag()) {
-                        init();
-                        mutation.disconnect();
-                    }
-                });
-                mutation.observe(document.body, {
-                    childList: true,
-                    characterData: true,
-                    subtree: true,
-                });
-                setTimeout(() => {
-                    if (showFlag()) init();
-                }, 500);
+    function getMainDetailButtons() {
+        const activeButtons = document.querySelectorAll(".mainDetailButtons");
+        for (let i = 0; i < activeButtons.length; i++) {
+            const btn = activeButtons[i];
+            const page = btn.closest(".view, .page, .itemView");
+            if (page && (page.classList.contains("page-hidden") || page.classList.contains("hide"))) {
+                continue;
             }
+            return btn;
         }
+        return document.querySelector(".itemView:not(.page-hidden) .mainDetailButtons") ||
+               document.querySelector("div[is='emby-scroller']:not(.hide) .mainDetailButtons") ||
+               document.querySelector(".mainDetailButtons") ||
+               document.querySelector(".detailPagePrimaryContainer");
     }
 
-    document.addEventListener("viewbeforeshow", function (e) {
-        if (isEmby === "") {
-            isEmby = !!e.detail?.contextPath;
+    function isItemDetailPage() {
+        const hash = window.location.hash || "";
+        const href = window.location.href || "";
+        return hash.includes("/item?") || 
+               hash.includes("/item/item.html?") || 
+               href.includes("/item?") || 
+               document.querySelector(".itemView") !== null;
+    }
+
+    function tryMountPlayerHud() {
+        if (!isItemDetailPage()) return false;
+        const mainBtns = getMainDetailButtons();
+        if (!mainBtns) return false;
+
+        const existingHud = document.getElementById(playBtnsWrapperId);
+        if (existingHud && mainBtns.nextElementSibling === existingHud) {
+            return true;
         }
-        checkAndMount();
-    });
 
-    document.addEventListener("viewshow", function () {
-        checkAndMount();
-    });
+        init();
+        return true;
+    }
 
-    window.addEventListener("hashchange", function () {
-        checkAndMount();
-    });
+    let mountInterval = null;
+    function scheduleMount() {
+        if (!isItemDetailPage()) return;
 
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", checkAndMount);
+        // Try mounting right away
+        if (tryMountPlayerHud()) return;
+
+        // Rapid retry polling for SPA view transition (35 attempts * 100ms = 3.5s)
+        if (mountInterval) clearInterval(mountInterval);
+        let count = 0;
+        mountInterval = setInterval(() => {
+            count++;
+            if (tryMountPlayerHud() || count >= 35) {
+                clearInterval(mountInterval);
+                mountInterval = null;
+            }
+        }, 100);
+    }
+
+    // Continuous MutationObserver to catch SPA transitions between items (e.g. Next Up or Season -> Episode)
+    let domObserver = null;
+    function initObserver() {
+        if (domObserver) return;
+        domObserver = new MutationObserver(() => {
+            if (isItemDetailPage()) {
+                const existing = document.getElementById(playBtnsWrapperId);
+                const mainBtns = getMainDetailButtons();
+                if (!existing || (mainBtns && mainBtns.nextElementSibling !== existing)) {
+                    scheduleMount();
+                }
+            }
+        });
+        domObserver.observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+    }
+
+    // Listen to all possible Emby & browser navigation lifecycle events
+    document.addEventListener("viewbeforeshow", scheduleMount);
+    document.addEventListener("viewshow", scheduleMount);
+    document.addEventListener("pageshow", scheduleMount);
+    window.addEventListener("hashchange", scheduleMount);
+    window.addEventListener("popstate", scheduleMount);
+
+    if (document.readyState === "complete" || document.readyState === "interactive") {
+        initObserver();
+        scheduleMount();
     } else {
-        checkAndMount();
+        document.addEventListener("DOMContentLoaded", () => {
+            initObserver();
+            scheduleMount();
+        });
     }
 
 })();

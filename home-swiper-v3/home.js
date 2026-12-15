@@ -30,10 +30,10 @@ class HomeSwiper {
 			ImageTypes: "Primary,Backdrop", 
 			EnableImageTypes: "Primary,Backdrop,Banner,Logo", 
 			IncludeItemTypes: "Movie,Series", 
-			SortBy: "DateCreated", 
+			SortBy: "DateLastContentAdded,DateCreated", 
 			Recursive: true, 
 			ImageTypeLimit: 1, 
-			Limit: 10, 
+			Limit: 30, 
 			Fields: "Taglines,Overview,ParentId,DateCreated,PremiereDate,ProductionYear,CommunityRating,OfficialRating,Genres,RunTimeTicks,MediaSources,MediaStreams", 
 			SortOrder: "Descending", 
 			EnableUserData: true, 
@@ -43,10 +43,11 @@ class HomeSwiper {
 		this.backdropOptions = { type: "Backdrop", maxWidth: 3000, adjustForPixelRatio: false };
 		this.logoOptions = { type: "Logo", maxWidth: 500, adjustForPixelRatio: false };
 		this.coverOptions = { type: "Primary", maxWidth: 1000, adjustForPixelRatio: false };
-		this.itemQuery.Limit = 10;
-		this.showItemNum = 10;
-		this.slideDelay = 6000;
-		this.cacheVersion = "v10-sn-topbadge-clean";
+		this.itemQuery.Limit = 30;
+		this.showItemNum = 30;
+		this.slideDelay = 3000;
+		this.cacheMaxAgeMs = 30000;
+		this.cacheVersion = "v13-sn-latest-30-3s";
 		this.loadFlag = false; 
 		this.flag_cssjs = true; 
 		this._isMounting = false;
@@ -833,7 +834,25 @@ button.swiper-pagination-bullet {
 `;
 
 // custom Css start //
-this.customCss = `div.swiper-pagination-bullet {
+this.customCss = `@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&display=swap');
+
+.section00,
+.section00 *,
+.swiper-slide .custom,
+.custom .title,
+.custom .subtitle,
+.custom p,
+.banner-meta,
+.banner-meta-pill,
+.banner-top-badge,
+.custom button {
+	font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+	-webkit-font-smoothing: antialiased !important;
+	-moz-osx-font-smoothing: grayscale !important;
+	text-rendering: optimizeLegibility !important;
+}
+
+div.swiper-pagination-bullet {
 	transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
 	background: rgba(255, 255, 255, 0.45) !important;
 	opacity: 0.65;
@@ -849,6 +868,10 @@ div.swiper-pagination-bullet-active {
 	box-shadow: 0 0 16px rgba(6, 182, 212, 0.85) !important;
 }
 
+.swiper-pagination-bullets-dynamic .swiper-pagination-bullet-active {
+	height: 22px !important;
+}
+
 div.swiper-button-next:hover,
 div.swiper-button-prev:hover {
 	background-color: rgba(6, 182, 212, 0.35) !important;
@@ -860,9 +883,9 @@ div.swiper-button-prev:hover {
 div.swiper-button-next,
 div.swiper-button-prev {
 	border-radius: 50%;
-	width: calc(var(--swiper-navigation-size) + 2.5em);
-	height: calc(var(--swiper-navigation-size) + 2.5em);
-	margin-top: calc(0px - ((var(--swiper-navigation-size) + 2.5em) / 2));
+	width: 44px;
+	height: 44px;
+	margin-top: -22px;
 	box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.7);
 	-webkit-backdrop-filter: blur(14px) saturate(1.3);
 	backdrop-filter: blur(14px) saturate(1.3);
@@ -949,7 +972,7 @@ div.swiper {
 	--swiper-theme-color: #06b6d4;
 	--swiper-pagination-color: #06b6d4 !important;
 	--swiper-pagination-bottom: 0;
-	--swiper-navigation-sides-offset: 30px;
+	--swiper-navigation-sides-offset: 14px;
 	--swiper-pagination-bullet-border-radius: 10px;
 	--swiper-pagination-bullet-inactive-color: rgba(255, 255, 255, 0.5);
 	--swiper-pagination-bullet-inactive-opacity: 0.6;
@@ -960,7 +983,7 @@ div.swiper {
 }
 
 div.swiper-pagination-bullets.swiper-pagination-horizontal {
-	left: calc(3.4vw + min(0.72em, max(0.48em, 1.78vw))) !important;
+	left: max(70px, calc(3.8vw + 1em)) !important;
 	text-align: left;
 }
 
@@ -1017,7 +1040,7 @@ div.swiper-button-prev {
 	color: #fff;
 	box-sizing: border-box;
 	padding-bottom: 40px;
-	padding-left: calc(3.4vw + min(0.72em, max(0.48em, 1.78vw)));
+	padding-left: max(70px, calc(3.8vw + 1em));
 	position: absolute;
 	left: 0;
 	bottom: 10px;
@@ -1110,8 +1133,8 @@ div.mySwiper {
 }
 
 .custom>* {
-	transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
-	transform: translateY(120%);
+	transition: all 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.05s;
+	transform: translateY(22px);
 	opacity: 0 !important;
 }
 
@@ -1122,43 +1145,72 @@ div.mySwiper {
 }
 
 .custom>div:nth-child(1) {
-	transition-delay: 0.6s;
+	transition-delay: 0.06s;
 }
 
 .custom>div:nth-child(2) {
-	transition-delay: 0.75s;
+	transition-delay: 0.12s;
 }
 
 .custom>div:nth-child(3) {
-	transition-delay: 0.9s;
+	transition-delay: 0.18s;
 }
 
 .custom>div:nth-child(4) {
-	transition-delay: 1.05s;
+	transition-delay: 0.24s;
 }
 
 .custom .title {
-	color: #fff !important;
-	font-size: clamp(2rem, -0.362rem + 6.2vw, 4.4rem);
-	font-weight: 800;
+	color: #ffffff !important;
+	font-size: clamp(2.2rem, -0.362rem + 6.2vw, 4.4rem);
+	font-weight: 850;
 	margin: 0;
-	text-shadow: 0 4px 16px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.9);
+	text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.85);
 	max-width: 52vw;
 	display: -webkit-box !important;
 	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 1;
+	-webkit-line-clamp: 2;
 	overflow: hidden;
-	letter-spacing: -0.5px;
-	line-height: 1.1;
+	letter-spacing: -0.025em;
+	line-height: 1.08;
 }
 
 .custom .subtitle {
-	font-size: clamp(0.95rem, 0.45rem + 0.9vw, 1.5rem);
-	font-weight: 600;
-	text-align: left;
-	color: rgba(255, 255, 255, 0.82);
-	margin-top: 0.35rem;
-	text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+	font-size: clamp(0.95rem, 0.45rem + 0.9vw, 1.35rem) !important;
+	font-weight: 650 !important;
+	text-align: left !important;
+	color: #f1f5f9 !important;
+	margin: 0.65rem 0 0.25rem 0 !important;
+	letter-spacing: 0.015em !important;
+	max-width: min(580px, 48vw) !important;
+	display: -webkit-box !important;
+	-webkit-box-orient: vertical !important;
+	-webkit-line-clamp: 2 !important;
+	overflow: hidden !important;
+	text-overflow: ellipsis !important;
+	text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95) !important;
+}
+
+.custom .text {
+	max-width: min(580px, 46vw) !important;
+	margin: 0.85rem 0 0 0 !important;
+}
+
+.custom .text p,
+.custom p {
+	color: rgba(226, 232, 240, 0.92) !important;
+	font-size: clamp(0.88rem, 0.45rem + 0.65vw, 1.05rem) !important;
+	font-weight: 450 !important;
+	line-height: 1.6 !important;
+	letter-spacing: 0.012em !important;
+	text-align: left !important;
+	display: -webkit-box !important;
+	-webkit-box-orient: vertical !important;
+	-webkit-line-clamp: 3 !important;
+	overflow: hidden !important;
+	text-overflow: ellipsis !important;
+	margin: 0 !important;
+	text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 1px 3px rgba(0, 0, 0, 0.8) !important;
 }
 
 .banner-meta {
@@ -1166,7 +1218,7 @@ div.mySwiper {
 	align-items: center;
 	gap: 0.55rem;
 	flex-wrap: wrap;
-	margin-top: 0.65rem;
+	margin-top: 0.75rem;
 	color: #f8fafc;
 	font-size: 13px;
 	font-weight: 600;
@@ -1177,26 +1229,28 @@ div.mySwiper {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 0.45em;
+	gap: 0.42em;
 	height: 28px;
-	padding: 0 0.8em;
-	border-radius: 6px;
-	background: rgba(15, 23, 42, 0.65);
-	border: 1px solid rgba(255, 255, 255, 0.14);
-	-webkit-backdrop-filter: blur(14px);
-	backdrop-filter: blur(14px);
+	padding: 0 0.85em;
+	border-radius: 9999px;
+	background: rgba(15, 23, 42, 0.68);
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	-webkit-backdrop-filter: blur(16px);
+	backdrop-filter: blur(16px);
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-	color: #e2e8f0;
-	font-size: 13px;
+	color: #f1f5f9;
+	font-size: 12.5px;
 	font-weight: 600;
-	transition: all 0.2s ease;
+	letter-spacing: 0.01em;
+	transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 	user-select: none;
 }
 
 .banner-meta .banner-meta-pill:hover {
-	transform: translateY(-1px);
-	background: rgba(30, 41, 59, 0.8);
-	border-color: rgba(255, 255, 255, 0.28);
+	transform: translateY(-2px);
+	background: rgba(30, 41, 59, 0.88);
+	border-color: rgba(255, 255, 255, 0.35);
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
 	color: #ffffff;
 }
 
@@ -1220,190 +1274,124 @@ div.mySwiper {
 	flex: 0 0 14px;
 	display: inline-block;
 	vertical-align: middle;
-	opacity: 0.9;
+	opacity: 0.95;
 }
 
 .banner-meta .meta-rating {
-	background: rgba(245, 158, 11, 0.15);
-	border-color: rgba(245, 158, 11, 0.38);
+	background: rgba(245, 158, 11, 0.18);
+	border-color: rgba(251, 191, 36, 0.45);
+	box-shadow: 0 2px 10px rgba(245, 158, 11, 0.25);
 	color: #fde047;
-	font-weight: 700;
+	font-weight: 750;
 }
 
 .banner-meta .meta-rating .icon-star {
-	fill: #f59e0b;
-	color: #f59e0b;
+	fill: #fbbf24;
+	color: #fbbf24;
+	filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.6));
 	opacity: 1;
 }
 
 .banner-meta .meta-year {
-	color: #f1f5f9;
+	background: rgba(59, 130, 246, 0.14);
+	border-color: rgba(147, 197, 253, 0.35);
+	color: #bfdbfe;
 }
 
 .banner-meta .meta-year .meta-icon {
-	color: #94a3b8;
+	color: #93c5fd;
 }
 
 .banner-meta .meta-duration {
-	color: #f1f5f9;
+	background: rgba(16, 185, 129, 0.14);
+	border-color: rgba(110, 231, 183, 0.35);
+	color: #a7f3d0;
 }
 
 .banner-meta .meta-duration .meta-icon {
-	color: #94a3b8;
+	color: #6ee7b7;
 }
 
 .banner-meta .meta-cert {
-	height: 24px;
-	padding: 0 6px;
-	border-radius: 4px;
-	background: rgba(0, 0, 0, 0.45);
-	border: 1px solid rgba(255, 255, 255, 0.32);
-	color: #f8fafc;
+	height: 25px;
+	padding: 0 8px;
+	border-radius: 6px;
+	background: rgba(244, 63, 94, 0.18);
+	border: 1px solid rgba(251, 113, 133, 0.45);
+	color: #fecdd3;
 	font-size: 11.5px;
-	font-weight: 700;
-	letter-spacing: 0.04em;
+	font-weight: 750;
+	letter-spacing: 0.05em;
 	text-transform: uppercase;
 }
 
 .banner-meta .meta-genre {
-	background: rgba(255, 255, 255, 0.07);
-	border-color: rgba(255, 255, 255, 0.12);
-	color: rgba(241, 245, 249, 0.9);
-	font-size: 12.5px;
-	font-weight: 500;
+	background: rgba(168, 85, 247, 0.14);
+	border-color: rgba(192, 132, 252, 0.32);
+	color: #e9d5ff;
+	font-size: 12px;
+	font-weight: 550;
 }
 
 .banner-meta .meta-genre .meta-icon {
-	color: #94a3b8;
+	color: #c084fc;
 }
 
 .banner-meta .meta-genre:hover {
-	background: rgba(255, 255, 255, 0.14);
-	border-color: rgba(255, 255, 255, 0.25);
+	background: rgba(168, 85, 247, 0.25);
+	border-color: rgba(192, 132, 252, 0.55);
 	color: #ffffff;
-}
-
-.custom p {
-	color: rgba(235, 238, 245, 0.88) !important;
-	font-size: clamp(0.9rem, 0.45rem + 0.85vw, 1.25rem);
-	font-weight: 500;
-	line-height: 1.45;
-	display: -webkit-box !important;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 3;
-	overflow: hidden;
-	max-width: 48vw;
-	margin-top: 0.6rem;
-	text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
 }
 
 .banner-top-badge-wrap {
 	position: absolute;
 	top: clamp(4.2rem, 6.8vw, 7.2rem);
-	left: calc(3.4vw + min(0.72em, max(0.48em, 1.78vw)));
+	left: max(70px, calc(3.8vw + 1em));
 	z-index: 5;
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	flex-wrap: wrap;
 }
 
 .banner-top-badge {
 	position: static !important;
-	color: #fff;
-	background: linear-gradient(135deg, rgba(225, 29, 72, 0.92) 0%, rgba(168, 85, 247, 0.92) 100%);
-	border: 1px solid rgba(255, 255, 255, 0.28);
-	border-radius: 8px;
-	padding: 0.4em 0.95em;
+	color: #ffffff;
+	background: linear-gradient(135deg, rgba(244, 63, 94, 0.95) 0%, rgba(168, 85, 247, 0.95) 100%);
+	border: 1px solid rgba(255, 255, 255, 0.32);
+	border-radius: 9999px;
+	padding: 0.42em 1.05em;
 	font-size: clamp(0.72rem, 0.36rem + 0.78vw, 0.92rem);
 	font-weight: 800;
-	letter-spacing: 1px;
+	letter-spacing: 1.2px;
 	line-height: 1;
 	text-transform: uppercase;
-	box-shadow: 0 4px 20px rgba(225, 29, 72, 0.45);
-	-webkit-backdrop-filter: blur(12px);
-	backdrop-filter: blur(12px);
+	box-shadow: 0 4px 22px rgba(244, 63, 94, 0.5), 0 2px 6px rgba(0, 0, 0, 0.4);
+	-webkit-backdrop-filter: blur(14px);
+	backdrop-filter: blur(14px);
 	display: inline-flex;
 	align-items: center;
-	gap: 7px;
+	gap: 8px;
 }
 
 .banner-top-badge::before {
 	content: "";
-	width: 7px;
-	height: 7px;
+	width: 7.5px;
+	height: 7.5px;
 	border-radius: 50%;
 	background: #10b981;
-	box-shadow: 0 0 10px #10b981;
+	box-shadow: 0 0 10px #10b981, 0 0 20px rgba(16, 185, 129, 0.7);
 	display: inline-block;
 	animation: badge-beacon-pulse 1.8s infinite ease-in-out;
 }
 
 @keyframes badge-beacon-pulse {
-	0%, 100% { transform: scale(0.9); opacity: 0.7; }
-	50% { transform: scale(1.35); opacity: 1; }
+	0%, 100% { transform: scale(0.9); opacity: 0.75; }
+	50% { transform: scale(1.4); opacity: 1; }
 }
 
 .banner-top-badge.badge-tv {
-	background: linear-gradient(135deg, rgba(6, 182, 212, 0.92) 0%, rgba(59, 130, 246, 0.92) 100%);
-	box-shadow: 0 4px 20px rgba(6, 182, 212, 0.45);
-}
-
-.banner-quality-badge {
-	color: #fff;
-	border-radius: 7px;
-	padding: 0.38em 0.8em;
-	font-size: clamp(0.68rem, 0.32rem + 0.65vw, 0.82rem);
-	font-weight: 800;
-	letter-spacing: 0.8px;
-	line-height: 1;
-	text-transform: uppercase;
-	-webkit-backdrop-filter: blur(12px);
-	backdrop-filter: blur(12px);
-	border: 1px solid rgba(255, 255, 255, 0.2);
-	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-	display: inline-flex;
-	align-items: center;
-}
-
-.badge-quality-4k {
-	background: linear-gradient(135deg, rgba(245, 158, 11, 0.9) 0%, rgba(217, 119, 6, 0.9) 100%);
-	border-color: rgba(251, 191, 36, 0.65);
-	box-shadow: 0 0 16px rgba(245, 158, 11, 0.4);
-	color: #ffffff;
-}
-
-.badge-quality-1080p {
-	background: rgba(30, 41, 59, 0.85);
-	border-color: rgba(148, 163, 184, 0.4);
-	color: #e2e8f0;
-}
-
-.badge-quality-dovi {
-	background: linear-gradient(135deg, rgba(168, 85, 247, 0.9) 0%, rgba(236, 72, 153, 0.9) 100%);
-	border-color: rgba(192, 132, 252, 0.65);
-	box-shadow: 0 0 16px rgba(168, 85, 247, 0.4);
-	color: #ffffff;
-}
-
-.badge-quality-hdr {
-	background: linear-gradient(135deg, rgba(14, 165, 233, 0.9) 0%, rgba(37, 99, 235, 0.9) 100%);
-	border-color: rgba(56, 189, 248, 0.65);
-	box-shadow: 0 0 16px rgba(14, 165, 233, 0.4);
-	color: #ffffff;
-}
-
-.badge-quality-atmos {
-	background: linear-gradient(135deg, rgba(16, 185, 129, 0.9) 0%, rgba(5, 150, 105, 0.9) 100%);
-	border-color: rgba(52, 211, 153, 0.65);
-	box-shadow: 0 0 16px rgba(16, 185, 129, 0.4);
-	color: #ffffff;
-}
-
-.badge-quality-audio {
-	background: rgba(30, 41, 59, 0.85);
-	border-color: rgba(100, 116, 139, 0.4);
-	color: #94a3b8;
+	background: linear-gradient(135deg, rgba(6, 182, 212, 0.95) 0%, rgba(59, 130, 246, 0.95) 100%);
+	box-shadow: 0 4px 22px rgba(6, 182, 212, 0.5), 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 .custom .morebutton {
@@ -1419,13 +1407,13 @@ div.mySwiper {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 8px;
-	padding: 0 24px;
+	gap: 9px;
+	padding: 0 26px;
 	height: 44px;
-	border-radius: 10px;
-	font-size: 15px;
-	font-weight: 700;
-	letter-spacing: 1px;
+	border-radius: 12px;
+	font-size: 14.5px;
+	font-weight: 750;
+	letter-spacing: 0.9px;
 	border: none;
 	transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 	margin-right: 0;
@@ -1435,30 +1423,30 @@ div.mySwiper {
 .custom .banner-item-play {
 	background: linear-gradient(135deg, #06b6d4 0%, #2563eb 50%, #4f46e5 100%);
 	color: #ffffff;
-	border: 1px solid rgba(255, 255, 255, 0.25);
-	box-shadow: 0 8px 24px rgba(6, 182, 212, 0.45), 0 2px 6px rgba(0, 0, 0, 0.4);
+	border: 1px solid rgba(255, 255, 255, 0.35);
+	box-shadow: 0 8px 26px rgba(6, 182, 212, 0.5), 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
 .custom .banner-item-play:hover {
 	transform: translateY(-2px) scale(1.03);
-	box-shadow: 0 12px 32px rgba(6, 182, 212, 0.7), 0 4px 14px rgba(0, 0, 0, 0.5);
+	box-shadow: 0 12px 34px rgba(6, 182, 212, 0.75), 0 4px 14px rgba(0, 0, 0, 0.5);
 	filter: brightness(1.12);
 }
 
 .custom .banner-item-more {
 	background: rgba(255, 255, 255, 0.14);
-	backdrop-filter: blur(16px);
-	-webkit-backdrop-filter: blur(16px);
-	border: 1px solid rgba(255, 255, 255, 0.24);
+	backdrop-filter: blur(20px);
+	-webkit-backdrop-filter: blur(20px);
+	border: 1px solid rgba(255, 255, 255, 0.28);
 	color: #ffffff;
-	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
 }
 
 .custom .banner-item-more:hover {
 	transform: translateY(-2px) scale(1.03);
 	background: rgba(255, 255, 255, 0.26);
-	border-color: rgba(255, 255, 255, 0.45);
-	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+	border-color: rgba(255, 255, 255, 0.55);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
 .hitcounter-link {
@@ -1609,15 +1597,30 @@ div.mySwiper {
 		text-align: left !important;
 		margin: 0 0 0.45rem 0 !important;
 		max-width: 88vw !important;
+		display: -webkit-box !important;
+		-webkit-box-orient: vertical !important;
+		-webkit-line-clamp: 2 !important;
+		overflow: hidden !important;
+		text-overflow: ellipsis !important;
 	}
 
+	.custom .text {
+		max-width: 88vw !important;
+		margin: 0 0 0.85rem 0 !important;
+	}
+
+	.custom .text p,
 	.custom p {
 		text-align: left !important;
-		margin: 0 0 0.95rem 0 !important;
-		max-width: 88vw !important;
-		font-size: 0.82rem !important;
-		line-height: 1.45 !important;
+		margin: 0 !important;
+		font-size: 0.84rem !important;
+		line-height: 1.5 !important;
+		color: rgba(226, 232, 240, 0.92) !important;
+		display: -webkit-box !important;
+		-webkit-box-orient: vertical !important;
 		-webkit-line-clamp: 2 !important;
+		overflow: hidden !important;
+		text-overflow: ellipsis !important;
 	}
 
 	.banner-title-wrap {
@@ -1656,15 +1659,17 @@ div.mySwiper {
 
 	.banner-meta .banner-meta-pill {
 		height: 25px !important;
-		padding: 0 8px !important;
+		padding: 0 9px !important;
 		font-size: 11.5px !important;
 		gap: 0.35rem !important;
+		border-radius: 9999px !important;
 	}
 
 	.banner-meta .meta-cert {
 		height: 22px !important;
 		padding: 0 6px !important;
 		font-size: 11px !important;
+		border-radius: 5px !important;
 	}
 
 	.banner-meta .meta-icon {
@@ -2279,19 +2284,12 @@ div.dialogContainer {
 		this._bannerObserver = new IntersectionObserver((entries) => {
 			entries.forEach(entry => {
 				const isVisible = entry.isIntersecting && entry.intersectionRatio > 0.15;
+				const activeChild = this.swiper2?.slides?.[this.swiper2.activeIndex]?.querySelector(".swiper")?.swiper;
 				if (isVisible) {
-					if (this.swiper2?.autoplay && !this.swiper2.autoplay.running) {
-						this.swiper2.autoplay.start();
-					}
-					const activeChild = this.swiper2?.slides?.[this.swiper2.activeIndex]?.querySelector(".swiper")?.swiper;
-					if (activeChild?.autoplay && !activeChild.autoplay.running) {
+					if (activeChild?.autoplay && !activeChild.autoplay.running && activeChild.slides?.length > 1) {
 						activeChild.autoplay.start();
 					}
 				} else {
-					if (this.swiper2?.autoplay && this.swiper2.autoplay.running) {
-						this.swiper2.autoplay.stop();
-					}
-					const activeChild = this.swiper2?.slides?.[this.swiper2.activeIndex]?.querySelector(".swiper")?.swiper;
 					if (activeChild?.autoplay && activeChild.autoplay.running) {
 						activeChild.autoplay.stop();
 					}
@@ -2301,12 +2299,12 @@ div.dialogContainer {
 		this._bannerObserver.observe(element);
 	}
 
-	static async getItems(query) {
+	static async getItems(query, forceRefresh) {
 		try {
 			const userId = typeof ApiClient !== "undefined" && ApiClient.getCurrentUserId ? ApiClient.getCurrentUserId() : "";
 			const serverId = typeof ApiClient !== "undefined" && ApiClient.serverId ? ApiClient.serverId() : "";
-			const cacheKey = "CACHE|getItems|" + this.cacheVersion + "|" + (query.ParentId ? query.ParentId : '') + userId + "-" + serverId;
-			if (!sessionStorage.getItem(cacheKey)) {
+			const cacheKey = "CACHE|getItems|" + this.cacheVersion + "|" + (query.ParentId ? query.ParentId : "all") + "|" + userId + "-" + serverId;
+			if (forceRefresh || !sessionStorage.getItem(cacheKey)) {
 				const data = JSON.stringify(await ApiClient.getItems(userId, query));
 				sessionStorage.setItem(cacheKey, data);
 			}
@@ -2317,6 +2315,10 @@ div.dialogContainer {
 		}
 	}
 
+	static hasPlayableArtwork(item) {
+		return !!(item && ((item.BackdropImageTags && item.BackdropImageTags.length > 0) || item.ImageTags?.Primary));
+	}
+
 	static async getLibItems(refreshFlag) {
 		try {
 			const userId = typeof ApiClient !== "undefined" && ApiClient.getCurrentUserId ? ApiClient.getCurrentUserId() : "";
@@ -2324,35 +2326,80 @@ div.dialogContainer {
 			if (!userId) return [];
 
 			const cacheKey = "CACHE|getLibItems|" + this.cacheVersion + "|" + userId + "-" + serverId;
+			const timeKey = "CACHE|getLibItemsTime|" + this.cacheVersion + "|" + userId + "-" + serverId;
 			this.user = this.user || { Policy: { EnableAllFolders: true, EnabledFolders: [] } };
 
-			if (refreshFlag || !localStorage.getItem(cacheKey)) {
+			const lastFetch = Number(localStorage.getItem(timeKey) || 0);
+			const isExpired = !lastFetch || (Date.now() - lastFetch > (this.cacheMaxAgeMs || 30000));
+
+			if (refreshFlag || isExpired || !localStorage.getItem(cacheKey)) {
 				this.cacheRefreshFlag = false;
 				let libdata = await ApiClient.getUserViews({}, userId);
 				let rawItems = libdata?.Items || [];
 				let libdataitem = this.user.Policy.EnableAllFolders ? rawItems : rawItems.filter(m => this.user.Policy.EnabledFolders?.includes(m.Guid || m.Id));
-				let Alldata = [];
-				for (let i = 0; i < libdataitem.length; ++i) {
-					let libitem = libdataitem[i];
-					if (libitem.CollectionType && libitem.CollectionType === "homevideos") {
-						this.itemQuery.ImageTypes = "Primary";
-					} else {
-						this.itemQuery.ImageTypes = "Primary,Backdrop";
+
+				// Fetch all allowed libraries and global latest items in parallel for instant load
+				const globalPromise = this.user.Policy.EnableAllFolders
+					? (() => {
+						const globalQuery = Object.assign({}, this.itemQuery, { Limit: this.showItemNum + 10 });
+						delete globalQuery.ParentId;
+						return this.getItems(globalQuery, true);
+					})()
+					: Promise.resolve(null);
+
+				const libPromises = libdataitem.map(async (libitem) => {
+					const libQuery = Object.assign({}, this.itemQuery, {
+						ParentId: libitem.Id,
+						ImageTypes: libitem.CollectionType === "homevideos" ? "Primary" : "Primary,Backdrop"
+					});
+					const dataquery = await this.getItems(libQuery, true);
+					let items = (dataquery?.Items || []).filter(item => this.hasPlayableArtwork(item));
+					if (!items.length) return null;
+					if (items.length > this.showItemNum) {
+						items = items.slice(0, this.showItemNum);
 					}
-					this.itemQuery.ParentId = libitem.Id;
-					let dataquery = await this.getItems(this.itemQuery);
-					if (!dataquery?.Items?.length) continue;
-					dataquery.Items.sort((a, b) => this.getNewestItemTime([b]) - this.getNewestItemTime([a]));
-					if (dataquery.Items.length > this.showItemNum) {
-						dataquery.Items = dataquery.Items.slice(0, this.showItemNum);
-					}
-					if (dataquery.Items.length !== 0) {
-						Alldata.push({ Id: libitem.Id, Name: libitem.Name, ImageTags: libitem.ImageTags, CollectionType: libitem.CollectionType, data: dataquery.Items });
-					}
-				}
+					return { Id: libitem.Id, Name: libitem.Name, ImageTags: libitem.ImageTags, CollectionType: libitem.CollectionType, data: items };
+				});
+
+				const [globalRes, ...libResults] = await Promise.all([globalPromise, ...libPromises]);
+				let Alldata = libResults.filter(Boolean);
+
+				// Order libraries with newest added media first
 				Alldata.sort((a, b) => this.getNewestItemTime(b.data) - this.getNewestItemTime(a.data));
+
+				// Build unified "Latest Added" hero deck across all allowed libraries so every new upload appears immediately
+				let latestItems = [];
+				if (this.user.Policy.EnableAllFolders) {
+					latestItems = (globalRes?.Items || []).filter(item => this.hasPlayableArtwork(item)).slice(0, this.showItemNum);
+				} else {
+					const seen = new Set();
+					const merged = [];
+					Alldata.forEach(lib => {
+						(lib.data || []).forEach(item => {
+							if (item?.Id && !seen.has(item.Id)) {
+								seen.add(item.Id);
+								merged.push(item);
+							}
+						});
+					});
+					merged.sort((a, b) => this.getNewestItemTime([b]) - this.getNewestItemTime([a]));
+					latestItems = merged.slice(0, this.showItemNum);
+				}
+
+				if (latestItems.length > 0) {
+					Alldata.unshift({
+						Id: "latest-added",
+						Name: "Latest Added",
+						ImageTags: latestItems[0]?.ImageTags || {},
+						CollectionType: "movies",
+						isLatestDeck: true,
+						data: latestItems
+					});
+				}
+
 				const data = JSON.stringify(Alldata);
 				localStorage.setItem(cacheKey, data);
+				localStorage.setItem(timeKey, String(Date.now()));
 				const todayStr = new Date().toISOString().slice(0, 10);
 				localStorage.setItem('CACHE|Movies-Date', todayStr);
 			}
@@ -2435,7 +2482,7 @@ div.dialogContainer {
       </div>
    </div>
    <a class="hitcounter-link" href="https://hitscounter.dev/" target="_blank" rel="noopener noreferrer" aria-label="Visitor counter">
-      <img src="https://hitscounter.dev/api/hit?url=${serverOrigin}&label=Visitors&icon=graph-up&color=%23ffc107&message=&style=flat&tz=Asia%2FDhaka" alt="Visitor Counter" loading="lazy" decoding="async">
+      <img src="https://hitscounter.dev/api/hit?url=${serverOrigin}&label=Visitors&icon=graph-up&color=%23ffc107&message=&style=flat&tz=Asia%2FDhaka" alt="Visitor Counter" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'">
    </a>
 </div>
 `;
@@ -2557,11 +2604,12 @@ div.dialogContainer {
    </div>
 </div>
 `;
+			const coverSource = datas.isLatestDeck && datas.data?.[0] ? datas.data[0] : datas;
 			const coverHtml = `
 <div class="swiper-slide card card-hoverable focusable card-autoactive" tabindex="0" data-index="${i}">
    <div class="cardBox cardBox-touchzoom">
       <button type="button" data-action="link" tabindex="-1" class="itemAction cardContent-button cardContent cardImageContainer cardContent-background cardContent-bxsborder cardContent-bxsborder-fv coveredImage coveredImage-noScale cardPadder-backdrop">
-      <img draggable="false" alt=" " loading="eager" decoding="async" class="small-banner cardImage cardImage-bxsborder-fv coveredImage coveredImage-noScale" id="${datas.Id}" src="${await this.getImageUrl(datas, this.coverOptions)}" />
+      <img draggable="false" alt=" " loading="eager" decoding="async" class="small-banner cardImage cardImage-bxsborder-fv coveredImage coveredImage-noScale" id="${datas.Id}" src="${await this.getImageUrl(coverSource, this.coverOptions)}" />
       </button>
       <div class="cardLibText">
          <button class="itemAction textActionButton cardTextActionButton emby-button" type="button" title="${datas.Name}" tabindex="-1">${datas.Name}</button>
@@ -2659,12 +2707,14 @@ div.dialogContainer {
 			let swiperchild = new Swiper(childEl, {
 				direction: this.Alldata[i].CollectionType === "homevideos" ? "horizontal" : "vertical",
 				spaceBetween: 0,
-				speed: 1000,
+				speed: 700,
 				nested: true,
 				watchSlidesProgress: this.Alldata[i].CollectionType !== "homevideos",
 				pagination: {
 					el: ".swiper-pagination",
 					clickable: true,
+					dynamicBullets: true,
+					dynamicMainBullets: 5,
 				},
 				navigation: {
 					nextEl: ".swiper-button-next.swiper-child-button",
@@ -2707,6 +2757,9 @@ div.dialogContainer {
 						if (swiper.slides.length !== swiper.activeIndex + 1) {
 							clearTimeout(this.swiperDelay);
 							clearTimeout(this.swiper2Delay);
+							if (swiper.enabled && swiper.autoplay && !swiper.autoplay.running) {
+								swiper.autoplay.start();
+							}
 						}
 						let activemorebutton = swiper.slides[swiper.activeIndex]?.querySelectorAll(".morebutton button") || [];
 						let previousmorebutton = swiper.slides[swiper.previousIndex]?.querySelectorAll(".morebutton button") || [];
@@ -2739,11 +2792,6 @@ div.dialogContainer {
 			keyboard: {
 				enabled: true,
 				onlyInViewport: true,
-			},
-			autoplay: {
-				delay: this.slideDelay,
-				disableOnInteraction: false,
-				pauseOnMouseEnter: true,
 			},
 			navigation: {
 				nextEl: ".swiper-button-next.swiper-main-button",
@@ -2793,16 +2841,18 @@ div.dialogContainer {
 						}
 						if (activeSwiper) {
 							activeSwiper.enable();
-							if (activeSwiper.slides.length === 1) {
+							if (activeSwiper.slides.length <= 1) {
 								this.swiper2Delay = setTimeout(() => {
 									this.swiper2?.slideNext();
 								}, this.slideDelay);
 							} else {
-								activeSwiper.params.autoplay = {
+								Object.assign(activeSwiper.params.autoplay, {
+									enabled: true,
 									delay: this.slideDelay,
-									disableOnInteraction: true,
+									disableOnInteraction: false,
 									stopOnLastSlide: true,
-								};
+									waitForTransition: true,
+								});
 								activeSwiper.autoplay?.start();
 							}
 							activemorebutton.forEach((button) => {
@@ -2814,14 +2864,22 @@ div.dialogContainer {
 				init: function (swiper) {
 					let activeSwiper = swiper.slides[swiper.activeIndex]?.querySelector(".swiper")?.swiper;
 					if (activeSwiper) {
-						activeSwiper.params.autoplay = {
-							delay: this.slideDelay,
-							disableOnInteraction: true,
-							stopOnLastSlide: true,
-						};
-						activeSwiper.autoplay?.start();
 						let activemorebutton = activeSwiper.slides?.[activeSwiper.activeIndex]?.querySelectorAll(".morebutton button") || [];
 						activemorebutton.forEach((button) => button.setAttribute("tabindex", "0"));
+						if (activeSwiper.slides.length <= 1) {
+							this.swiper2Delay = setTimeout(() => {
+								this.swiper2?.slideNext();
+							}, this.slideDelay);
+						} else {
+							Object.assign(activeSwiper.params.autoplay, {
+								enabled: true,
+								delay: this.slideDelay,
+								disableOnInteraction: false,
+								stopOnLastSlide: true,
+								waitForTransition: true,
+							});
+							activeSwiper.autoplay?.start();
+						}
 					}
 				}.bind(this),
 			},
@@ -2853,7 +2911,10 @@ div.dialogContainer {
 						this.click();
 					};
 					bullet.onclick = function () {
-						!mouseoverflag && (i === this.swiper2.realIndex) && typeof Emby !== "undefined" && Emby.Page.showItem(this.swiper.slides[i].firstElementChild?.id);
+						const targetLibId = this.swiper.slides[i].firstElementChild?.id;
+						if (!mouseoverflag && (i === this.swiper2.realIndex) && targetLibId && targetLibId !== "latest-added" && typeof Emby !== "undefined") {
+							Emby.Page.showItem(targetLibId);
+						}
 						mouseoverflag = false;
 					}.bind(this);
 				}
@@ -2879,7 +2940,8 @@ div.dialogContainer {
 
 		this.playlistener();
 		this.morelistener();
-		this.setupPerformanceObserver(viewElement || document.querySelector(".section00"));
+		const bannerSection = viewElement?.querySelector?.(".section00") || document.querySelector(".section00");
+		this.setupPerformanceObserver(bannerSection);
 	}
 }
 

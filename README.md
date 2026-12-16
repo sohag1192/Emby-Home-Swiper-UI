@@ -57,7 +57,7 @@
   - Synced live `crx` SPA lifecycle observer (`getMainDetailButtons`, `scheduleMount`, `initObserver`, `getCurrentItemId`) so player buttons reliably re-mount across Season/Episode transitions.
   - Added `sn-toast-error` alerts, unified `try...catch` click error handling, `:focus-visible` rings, null-safe `ApiClient` guards, and wider grid cells (`156px` min) so player names never clip.
 - **VIP Notice & Cyber-Aurora Login UI (`text_sider/VIP Notice & Login UI.html`):**
-  - Uploaded the full live-tested VIP Notice card, Cyber-Aurora Login hero banner, ISP access alert, Direct Download button, Views pill, and Cinematic Detail Action Buttons with an easy top-of-file `window.SN_UI_CONFIG` editor and CSS `@import` fix.
+  - Uploaded the full live-tested VIP Notice card, 1st-position **Top Login Notice Strip** (`#sn-login-top-strip` above user cards on Visual Login), Cyber-Aurora Login hero banner, ISP access alert, Direct Download button, Views pill, and Cinematic Detail Action Buttons with an easy top-of-file `window.SN_UI_CONFIG` editor and CSS `@import` fix.
 - **Core Fixes & Cleanup:**
   - Fixed RequireJS `playbackManager` crash in `playlistener` and restored `morelistener` across V1, V2, and V3 scripts; fixed `ApiClient.serverId()` safety check in `Jellyfin/jellyfin/main.js`.
   - Upgraded `home-swiper-v2/home_rating with year.js` to Cyber-Glass UI, updated Bengali copy in `text_sider/`, updated `screenshots/screenshot1.png`, and removed obsolete files.
@@ -138,7 +138,7 @@ Emby-Home-Swiper-UI/
 - **🌌 VIP Notice + Cyber-Aurora Login UI (`text_sider/VIP Notice & Login UI.html`):**
   1. **How to Add:** Open [`text_sider/VIP Notice & Login UI.html`](text_sider/VIP%20Notice%20%26%20Login%20UI.html), copy all its contents (`SN_UI_CONFIG` + `<style>` + `<script>`), and paste right before `</body>` in `dashboard-ui/index.html`.
   2. **How to Edit Login & VIP Notice:** Modify `window.SN_UI_CONFIG` at the **very top** of the pasted code:
-     - `loginUi`: Change `brandLogoUrl`, `brandTitle`, `statusBadge`, `welcomeText`, `ispAlertBn`, `ispAlertEn`, `chips`, `telegramGroupUrl`, `telegramChannelUrl`, `fileServerUrl`, `developerName`, `facebookUrl`, `githubUrl`.
+     - `loginUi`: Change `showTopStrip` (top notice bar above user cards), `brandLogoUrl`, `brandTitle`, `statusBadge`, `welcomeText`, `ispAlertBn`, `ispAlertEnShort`, `ispAlertEn`, `chips`, `telegramGroupUrl`, `telegramChannelUrl`, `fileServerUrl`, `developerName`, `facebookUrl`, `githubUrl`.
      - `vipNotice`: Change `titleBn`, `titleEn`, `statusBadge`, `messageBn`, `messageEn`, `fileServerUrl`, `telegramGroupUrl`, `telegramChannelUrl`.
      - `detailEnhancements`: Set `enableDownloadButton` / `enableHitCounter` to `true` or `false`.
      - To change login background/button colors, edit `body.sn-login-active` and `.sn-login-hero-card` inside `<style>`.

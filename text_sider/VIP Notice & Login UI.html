@@ -1,6 +1,6 @@
 <!-- ========================================================================
      ⚙️ EASY CONFIGURATION — EDIT LOGIN PAGE & VIP NOTICE HERE
-     লগইন পেজ ও ভিআইপি নোটিশের লেখা, লোগো ও লিংক এখান থেকেই সহজে পরিবর্তন করুন
+     লগইন পেজ (টপ স্ট্রিপ + হিরো কার্ড) ও ভিআইপি নোটিশ এখান থেকেই সহজে পরিবর্তন করুন
      ======================================================================== -->
 <script>
 window.SN_UI_CONFIG = {
@@ -15,7 +15,6 @@ window.SN_UI_CONFIG = {
             { text: "⚡ ZERO BUFFER", style: "sn-chip-blue" },
             { text: "🚀 10G BDIX PORTAL", style: "sn-chip-purple" }
         ],
-        serverName: "SN FILE SERVER",
         fileServerUrl: "http://100.100.100.6/#SN_CDN",
         telegramGroupUrl: "https://t.me/+Z1HSzcUk_OViM2E1",
         telegramChannelUrl: "https://t.me/+hlpz94rRbqQ4ODM1",
@@ -26,14 +25,16 @@ window.SN_UI_CONFIG = {
         btnChannelText: "📢 Telegram Channel"
     },
 
-    // 2️⃣ Login Page UI Settings (#!/startup/login.html & manuallogin.html)
+    // 2️⃣ Startup & Login Page UI Settings (#!/startup/login.html & manuallogin.html)
     loginUi: {
         enabled: true,
+        showTopStrip: true,
         brandLogoUrl: "modules/themes/logowhite.png?v=sn20261213",
         brandTitle: "SN MEDIA ENTERTAINMENT HUB",
         statusBadge: "10G BDIX ULTRA HD",
         welcomeText: 'Movie, TV Shows, Documentary আর Entertainment Content এখন আরও সহজে উপভোগ করুন <span class="sn-nowrap">🍿📺</span>',
         ispAlertBn: "শুধুমাত্র আমাদের ব্যবহারকারীরাই লগইন করতে পারবে, অন্য আইএসপি অ্যাক্সেস করতে পারবে না।",
+        ispAlertEnShort: "(Only our ISP users can login)",
         ispAlertEn: "Only our network users can login. Other ISPs cannot access this server.",
         chips: [
             { text: "🔒 নিজস্ব ISP নেটওয়ার্ক", style: "sn-chip-rose" },
@@ -763,13 +764,89 @@ window.SN_UI_CONFIG = {
         text-shadow: 0 0 12px rgba(56, 189, 248, 0.7) !important;
     }
 
+    /* Hybrid Split Top Strip (1st position on Visual Login) */
+    .sn-login-top-strip {
+        font-family: 'Hind Siliguri', 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+        position: relative;
+        max-width: 880px;
+        width: 94%;
+        margin: 10px auto 16px auto;
+        box-sizing: border-box;
+        border-radius: 14px;
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(10, 16, 32, 0.95) 60%, rgba(26, 14, 40, 0.92) 100%);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(34, 211, 238, 0.36);
+        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 22px rgba(6, 182, 212, 0.18);
+        overflow: hidden;
+        padding: 12px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        z-index: 10;
+    }
+
+    .sn-login-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .sn-login-top-alert {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 7px 12px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(217, 119, 6, 0.1) 100%);
+        border: 1px solid rgba(245, 158, 11, 0.42);
+        color: #fef08a;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-align: center;
+    }
+
+    .sn-login-top-alert .sn-top-alert-en {
+        color: rgba(254, 240, 138, 0.85);
+        font-size: 11.5px;
+        font-weight: 600;
+        margin-left: 6px;
+    }
+
+    @media (max-width: 680px) {
+        .sn-login-top-strip {
+            width: 95%;
+            margin: 6px auto 12px auto;
+            padding: 10px 12px;
+            border-radius: 12px;
+            gap: 7px;
+        }
+        .sn-login-top-row {
+            justify-content: center;
+        }
+        .sn-login-top-alert {
+            font-size: 12px;
+            padding: 6px 10px;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .sn-login-top-alert .sn-top-alert-en {
+            margin-left: 0;
+            font-size: 10.5px;
+        }
+    }
+
     /* Hero Banner Card */
     .sn-login-hero-card {
         font-family: 'Hind Siliguri', 'Segoe UI', system-ui, -apple-system, sans-serif !important;
         position: relative;
         max-width: 880px;
         width: 94%;
-        margin: 28px auto 36px auto;
+        margin: 22px auto 32px auto;
         box-sizing: border-box;
         border-radius: 18px;
         background: linear-gradient(135deg, rgba(15, 23, 42, 0.94) 0%, rgba(10, 16, 32, 0.96) 50%, rgba(26, 14, 40, 0.94) 100%);
@@ -1699,6 +1776,7 @@ window.SN_UI_CONFIG = {
     'use strict';
     const cardWrapperId = "sn-aurora-vip-wrapper";
     const loginBannerId = "sn-login-access-banner";
+    const loginTopStripId = "sn-login-top-strip";
 
     // Universal selector for Emby & Jellyfin (Desktop & Mobile)
     function getMainButtonsElement() {
@@ -1900,7 +1978,7 @@ window.SN_UI_CONFIG = {
 
                 <div class="sn-aurora-actions">
                     <a href="${vip.fileServerUrl || '#'}" target="_blank" rel="noopener" class="sn-aurora-btn sn-btn-portal">
-                        ${vip.btnPortalText || "🚀 Open File Server"}
+                        ${vip.btnPortalText || "🚀 Open SN File Server"}
                     </a>
                     <a href="${vip.telegramGroupUrl || '#'}" target="_blank" rel="noopener" class="sn-aurora-btn sn-btn-telegram">
                         ${vip.btnGroupText || "💬 Telegram Group"}
@@ -1929,20 +2007,21 @@ window.SN_UI_CONFIG = {
                 "form"
             );
             if (form) {
-                return { el: form, position: "afterend" };
+                return { el: form, position: "afterend", isManual: true };
             }
         }
 
-        // Visual Login view (user cards container) -> 2nd position (after login cards)
+        // Visual Login view (wait for actual login .itemsContainer, never match hidden .mainDrawerScrollSlider)
         const itemsContainer = document.querySelector(
             "div.page:not(.hide) .itemsContainer, " +
             "div[is='emby-scroller']:not(.hide) .itemsContainer, " +
             ".view:not(.hide) .itemsContainer, " +
-            ".scrollSlider .itemsContainer, " +
+            ".scrollSlider:not(.mainDrawerScrollSlider) .itemsContainer, " +
             ".itemsContainer"
         );
         if (itemsContainer) {
-            return { el: itemsContainer, position: "afterend" };
+            const scrollSlider = itemsContainer.closest(".scrollSlider:not(.mainDrawerScrollSlider)");
+            return { el: itemsContainer, position: "afterend", scrollSlider: scrollSlider, isManual: false };
         }
 
         // Manual Login view (form) fallback
@@ -1952,7 +2031,7 @@ window.SN_UI_CONFIG = {
             "form"
         );
         if (form) {
-            return { el: form, position: "afterend" };
+            return { el: form, position: "afterend", isManual: true };
         }
 
         return null;
@@ -1974,7 +2053,7 @@ window.SN_UI_CONFIG = {
                 if (title && !form.querySelector(".sn-form-isp-alert")) {
                     const alertHtml = `
                         <div class="sn-form-isp-alert">
-                            <span>🔒 ${login.ispAlertBn || "শুধুমাত্র আমাদের ব্যবহারকারীরাই লগইন করতে পারবে।"}</span>
+                            <span>🔒 ${login.ispAlertBn || "শুধুমাত্র আমাদের ব্যবহারকারীরাই লগইন করতে পারবে, অন্য আইএসপি অ্যাক্সেস করতে পারবে না।"}</span>
                         </div>
                     `;
                     title.insertAdjacentHTML("afterend", alertHtml);
@@ -1984,6 +2063,51 @@ window.SN_UI_CONFIG = {
 
         injectFormIspAlert(target.el);
         injectFormIspAlert(document.querySelector(".view-startup-manuallogin form"));
+
+        // 1st position: Slim Brand & ISP Notice Strip at top of Visual Login (above user cards)
+        const existingStrip = document.getElementById(loginTopStripId);
+        if (target.isManual || login.showTopStrip === false) {
+            if (existingStrip) existingStrip.remove();
+        } else if (target.scrollSlider) {
+            if (existingStrip) {
+                if (existingStrip.parentElement !== target.scrollSlider || target.scrollSlider.firstElementChild !== existingStrip) {
+                    target.scrollSlider.insertAdjacentElement("afterbegin", existingStrip);
+                }
+            } else {
+                const stripHtml = `
+                    <div id="${loginTopStripId}" class="sn-login-top-strip" role="region" aria-label="Server Notice">
+                        <div class="sn-login-shimmer-bar"></div>
+                        <div class="sn-login-top-row">
+                            <div class="sn-login-brand">
+                                ${login.brandLogoUrl ? `<img src="${login.brandLogoUrl}" alt="${login.brandTitle || 'SN Emby Server'}" class="sn-login-brand-logo" onerror="this.style.display='none'" />` : ""}
+                                <span class="sn-login-brand-title">${login.brandTitle || "SN MEDIA ENTERTAINMENT HUB"}</span>
+                            </div>
+                            <div class="sn-login-status-wrap">
+                                <span class="sn-login-status-badge">
+                                    <span class="sn-login-status-dot"></span>
+                                    ${login.statusBadge || "10G BDIX ULTRA HD"}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="sn-login-top-alert">
+                            <span>🔒 ${login.ispAlertBn || ""}</span>
+                            <span class="sn-top-alert-en">${login.ispAlertEnShort || "(Only our ISP users can login)"}</span>
+                        </div>
+                    </div>
+                `;
+                target.scrollSlider.insertAdjacentHTML("afterbegin", stripHtml);
+
+                const ensureTopStripFirst = () => {
+                    const stripEl = document.getElementById(loginTopStripId);
+                    if (stripEl && target.scrollSlider && document.body.contains(target.scrollSlider) && target.scrollSlider.firstElementChild !== stripEl) {
+                        target.scrollSlider.insertAdjacentElement("afterbegin", stripEl);
+                    }
+                };
+                const topObserver = new MutationObserver(ensureTopStripFirst);
+                topObserver.observe(target.scrollSlider, { childList: true });
+                setTimeout(() => { ensureTopStripFirst(); topObserver.disconnect(); }, 2500);
+            }
+        }
 
         let existing = document.getElementById(loginBannerId);
         if (existing) {
@@ -1997,15 +2121,16 @@ window.SN_UI_CONFIG = {
             existing.remove();
         }
 
+        const showHeaderInCard = target.isManual || !target.scrollSlider || login.showTopStrip === false;
         const loginChipsHtml = (login.chips || []).map(c => `<span class="sn-hero-chip ${c.style}">${c.text}</span>`).join("");
-
         const bannerHtml = `
             <div id="${loginBannerId}" class="sn-login-hero-card" role="region" aria-label="Access Request Banner">
                 <div class="sn-login-shimmer-bar"></div>
-                
+
+                ${showHeaderInCard ? `
                 <div class="sn-login-card-header">
                     <div class="sn-login-brand">
-                        ${login.brandLogoUrl ? `<img src="${login.brandLogoUrl}" alt="${login.brandTitle || 'Emby Server'}" class="sn-login-brand-logo" onerror="this.style.display='none'" />` : ""}
+                        ${login.brandLogoUrl ? `<img src="${login.brandLogoUrl}" alt="${login.brandTitle || 'SN Emby Server'}" class="sn-login-brand-logo" onerror="this.style.display='none'" />` : ""}
                         <span class="sn-login-brand-title">${login.brandTitle || "SN MEDIA ENTERTAINMENT HUB"}</span>
                     </div>
                     <div class="sn-login-status-wrap">
@@ -2015,11 +2140,13 @@ window.SN_UI_CONFIG = {
                         </span>
                     </div>
                 </div>
+                ` : ``}
 
                 <div class="sn-login-main-text">
                     ${login.welcomeText || ""}
                 </div>
 
+                ${showHeaderInCard ? `
                 <div class="sn-isp-alert-banner">
                     <span class="sn-isp-alert-icon">🔒</span>
                     <div class="sn-isp-alert-text">
@@ -2027,6 +2154,7 @@ window.SN_UI_CONFIG = {
                         <span class="sn-isp-alert-en">${login.ispAlertEn || ""}</span>
                     </div>
                 </div>
+                ` : ``}
 
                 <div class="sn-login-chips-row">${loginChipsHtml}</div>
 

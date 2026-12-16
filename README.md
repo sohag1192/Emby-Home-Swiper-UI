@@ -84,6 +84,10 @@
 
 ![Emby Home Swiper UI & Cinematic Carousel](screenshots/screenshot1.png)
 
+<br/>
+
+![VIP Notice Card & Direct Stream External Player HUD](screenshots/vip-notice-player-preview.png)
+
 </div>
 
 ---
@@ -111,7 +115,9 @@ Emby-Home-Swiper-UI/
 │   ├── Text Slider Box.html
 │   ├── Text Warning Box.html
 │   └── demo.html                # 🎨 7-Template Interactive Preview & Code Studio
-├── screenshots/screenshot1.png  # 📸 UI Preview
+├── screenshots/
+│   ├── screenshot1.png                # 📸 Home Hero Swiper Preview
+│   └── vip-notice-player-preview.png  # 📸 VIP Notice & External Player HUD Preview
 ├── download-homejs.bat          # 🪟 Windows 1-Click Installer
 └── setup-swiper.sh              # 🐧 Linux / Docker 1-Click Installer
 ```

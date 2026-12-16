@@ -56,6 +56,8 @@
 - **External Player HUD (`emby-player/v2`):**
   - Synced live `crx` SPA lifecycle observer (`getMainDetailButtons`, `scheduleMount`, `initObserver`, `getCurrentItemId`) so player buttons reliably re-mount across Season/Episode transitions.
   - Added `sn-toast-error` alerts, unified `try...catch` click error handling, `:focus-visible` rings, null-safe `ApiClient` guards, and wider grid cells (`156px` min) so player names never clip.
+- **VIP Notice & Cyber-Aurora Login UI (`text_sider/VIP Notice & Login UI.html`):**
+  - Uploaded the full live-tested VIP Notice card, Cyber-Aurora Login hero banner, ISP access alert, Direct Download button, Views pill, and Cinematic Detail Action Buttons with an easy top-of-file `window.SN_UI_CONFIG` editor and CSS `@import` fix.
 - **Core Fixes & Cleanup:**
   - Fixed RequireJS `playbackManager` crash in `playlistener` and restored `morelistener` across V1, V2, and V3 scripts; fixed `ApiClient.serverId()` safety check in `Jellyfin/jellyfin/main.js`.
   - Upgraded `home-swiper-v2/home_rating with year.js` to Cyber-Glass UI, updated Bengali copy in `text_sider/`, updated `screenshots/screenshot1.png`, and removed obsolete files.
@@ -98,7 +100,7 @@ Emby-Home-Swiper-UI/
 ├── emby-player/v2/
 │   └── emby_launch_player.js    # 🎬 Cyber-Glass External Player HUD (Offline SVGs)
 ├── Jellyfin/                    # 🍇 Jellyfin Web theme, main.js & script.sh
-├── text_sider/                  # 📢 6 Item Detail Notice Templates + demo.html
+├── text_sider/                  # 📢 VIP Notice, Cyber-Aurora Login UI & 6 templates + demo.html
 ├── screenshots/screenshot1.png  # 📸 UI Preview
 ├── download-homejs.bat          # 🪟 Windows 1-Click Installer
 └── setup-swiper.sh              # 🐧 Linux / Docker 1-Click Installer
@@ -131,9 +133,16 @@ Emby-Home-Swiper-UI/
 5. Hard refresh your browser (`Ctrl + F5`) and open `#!/home`.
 
 <details>
-<summary><b>📢 Additional Options: Text Sider, Jellyfin Web & Tampermonkey UserScript</b></summary>
+<summary><b>📢 VIP Notice, Login UI Edit Guide, Jellyfin Web & Tampermonkey</b></summary>
 
-- **Text Sider (`text_sider/`):** Open any `.html` card template in [`text_sider/`](text_sider/) (or preview in [`text_sider/demo.html`](text_sider/demo.html)) and paste its `<style>` + `<script>` blocks before `</body>` in `dashboard-ui/index.html`.
+- **🌌 VIP Notice + Cyber-Aurora Login UI (`text_sider/VIP Notice & Login UI.html`):**
+  1. **How to Add:** Open [`text_sider/VIP Notice & Login UI.html`](text_sider/VIP%20Notice%20%26%20Login%20UI.html), copy all its contents (`SN_UI_CONFIG` + `<style>` + `<script>`), and paste right before `</body>` in `dashboard-ui/index.html`.
+  2. **How to Edit Login & VIP Notice:** Modify `window.SN_UI_CONFIG` at the **very top** of the pasted code:
+     - `loginUi`: Change `brandLogoUrl`, `brandTitle`, `statusBadge`, `welcomeText`, `ispAlertBn`, `ispAlertEn`, `chips`, `telegramGroupUrl`, `telegramChannelUrl`, `fileServerUrl`, `developerName`, `facebookUrl`, `githubUrl`.
+     - `vipNotice`: Change `titleBn`, `titleEn`, `statusBadge`, `messageBn`, `messageEn`, `fileServerUrl`, `telegramGroupUrl`, `telegramChannelUrl`.
+     - `detailEnhancements`: Set `enableDownloadButton` / `enableHitCounter` to `true` or `false`.
+     - To change login background/button colors, edit `body.sn-login-active` and `.sn-login-hero-card` inside `<style>`.
+- **Other Text Sider Cards (`text_sider/`):** Open any `.html` card template in [`text_sider/`](text_sider/) (or preview in [`text_sider/demo.html`](text_sider/demo.html)) and paste its `<style>` + `<script>` blocks before `</body>` in `dashboard-ui/index.html`.
 - **Jellyfin Web (`10.8.x – 10.11.x+`):** Copy [`Jellyfin/jellyfin/`](Jellyfin/jellyfin/) to your Jellyfin web root (`jellyfin-crx/`) or run [`Jellyfin/script.sh`](Jellyfin/script.sh).
 - **Tampermonkey / Violentmonkey:**
   ```javascript
@@ -178,6 +187,9 @@ this.showItemNum = 30;  // Slides per category
    ```
 3. ব্রাউজারে **Ctrl + F5** চেপে হার্ড রিফ্রেশ দিন এবং `#!/home` পেজে যান।
 4. এক্সটার্নাল প্লেয়ার (PotPlayer / VLC / MPV) চালু করতে চাইলে `emby-player/v2/emby_launch_player.js` একইভাবে যুক্ত করুন।
+5. **ভিআইপি নোটিশ ও লগইন পেজ যোগ/এডিট করবেন যেভাবে:**
+   - [`text_sider/VIP Notice & Login UI.html`](text_sider/VIP%20Notice%20%26%20Login%20UI.html) ফাইলের সম্পূর্ণ কোড কপি করে `dashboard-ui/index.html`-এর `</body>` ট্যাগের ঠিক আগে পেস্ট করুন।
+   - লগইন পেজের টেক্সট, লোগো (`brandLogoUrl`), আইএসপি সতর্কবার্তা (`ispAlertBn` / `ispAlertEn`), টেলিগ্রাম ও ফাইল সার্ভার লিংক পরিবর্তন করতে কোডের একদম উপরের `window.SN_UI_CONFIG` অংশটি এডিট করুন এবং **Ctrl + F5** দিয়ে রিফ্রেশ করুন।
 
 </details>
 

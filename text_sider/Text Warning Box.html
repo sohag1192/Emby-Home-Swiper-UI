@@ -1,9 +1,25 @@
+<!-- ========================================================================
+     ⚙️ EASY CONFIGURATION — Compact Server Warning Banner
+     এখান থেকেই সতর্কবার্তা ও লিংকগুলো সহজে পরিবর্তন করুন
+     ======================================================================== -->
+<script>
+window.SN_WARNING_CONFIG = {
+    fileServerUrl: "http://100.100.100.6/#SN_CDN",
+    telegramGroupUrl: "https://t.me/+Z1HSzcUk_OViM2E1",
+    telegramChannelUrl: "https://t.me/+hlpz94rRbqQ4ODM1",
+    messageHtml: 'সার্ভারে অতিরিক্ত লোড বা বাফারিং এড়াতে এবং দ্রুত ডাউনলোডের জন্য <a href="http://100.100.100.6/#SN_CDN" target="_blank" rel="noopener noreferrer">SN FILE SERVER</a> ব্যবহার করুন।'
+};
+</script>
+
 <style>
-    /* ========================================================
+    @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700;800&display=swap');
+
+/* ========================================================
        ⚠️ Premium Glassmorphism Compact Warning Banner
        Supports Emby & Jellyfin Web | Fully Responsive
        ======================================================== */
     .sn-server-alert {
+        font-family: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
         width: 100%;
         box-sizing: border-box;
         background: linear-gradient(135deg, rgba(255, 170, 0, 0.12) 0%, rgba(20, 20, 20, 0.85) 100%);
@@ -153,6 +169,31 @@
             width: 100%;
         }
     }
+
+    .sn-alert-btn-channel {
+        background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%) !important;
+        box-shadow: 0 3px 10px rgba(124, 58, 237, 0.35);
+    }
+    .sn-alert-close {
+        background: transparent;
+        border: none;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 15px;
+        cursor: pointer;
+        padding: 4px 6px;
+        line-height: 1;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+    }
+    .sn-alert-close:hover {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.14);
+    }
+    .sn-alert-btn:focus-visible,
+    .sn-alert-close:focus-visible {
+        outline: 2px solid #22d3ee !important;
+        outline-offset: 2px !important;
+    }
 </style>
 
 <script>
@@ -160,23 +201,26 @@
     'use strict';
     const alertId = "sn-server-warning-box";
 
-    // Universal selector for Emby & Jellyfin (Desktop & Mobile)
+    // Universal selector for Emby 4.10.3.0+ & Jellyfin (Desktop & Mobile)
     function getMainButtonsElement() {
+        const activeBtns = document.querySelectorAll(".mainDetailButtons:not(.hide)");
+        for (let i = 0; i < activeBtns.length; i++) {
+            const page = activeBtns[i].closest(".view, .page, .itemView");
+            if (page && (page.classList.contains("page-hidden") || page.classList.contains("hide"))) continue;
+            return activeBtns[i];
+        }
         return document.querySelector(
-            // Emby Desktop (inside emby-scroller)
+            ".itemView:not(.page-hidden) .mainDetailButtons:not(.hide), " +
             "div[is='emby-scroller']:not(.hide) .mainDetailButtons:not(.hide), " +
-            // Emby Mobile (emby-scroller is absent or inside .itemDetailPage / .page)
             "div.itemDetailPage:not(.hide) .mainDetailButtons:not(.hide), " +
             "div.page:not(.hide) .mainDetailButtons:not(.hide), " +
             ".detailRibbon:not(.hide) .mainDetailButtons:not(.hide), " +
             ".mainDetailButtons:not(.hide), " +
             ".mainDetailButtons, " +
-            // Jellyfin Desktop & Mobile
             "div.itemDetailPage:not(.hide) div.detailPagePrimaryContainer:not(.hide), " +
             "div.itemDetailPage:not(.hide) .detailPagePrimaryContent:not(.hide), " +
             ".detailPagePrimaryContainer:not(.hide), " +
             ".detailPagePrimaryContainer, " +
-            // Custom skins & fallbacks
             "div.itemDetailPage:not(.hide) .detailRibbon:not(.hide), " +
             ".detailRibbon"
         );
@@ -194,50 +238,12 @@
         return hash.includes("item?id=") || hash.includes("#!/item") || href.includes("/item?id=") || href.includes("#!/item");
     }
 
-    function initWarningBox() {
-        if (!isItemDetailPage()) return false;
-
-        const mainDetailButtons = getMainButtonsElement();
-        if (!mainDetailButtons) return false;
-
-        let existing = document.getElementById(alertId);
-        if (existing) {
-            if (existing.previousElementSibling === mainDetailButtons || existing.parentElement === mainDetailButtons.parentElement) {
-                return true;
-            }
-            existing.remove();
-        }
-
-        const alertHTML = `
-            <div id="${alertId}" class="sn-server-alert" role="alert">
-                <div class="sn-alert-content">
-                    <span class="sn-alert-icon">⚠️</span>
-                    <span class="sn-alert-text">
-                        সার্ভারে অতিরিক্ত লোড বা বাফারিং এড়াতে এবং দ্রুত ডাউনলোডের জন্য <a href="http://100.100.100.6/#SN_CDN" target="_blank">SN FILE SERVER</a> ব্যবহার করুন।
-                    </span>
-                </div>
-                <div class="sn-alert-actions">
-                    <a href="http://100.100.100.6/#SN_CDN" target="_blank" class="sn-alert-btn">
-                        ⚡ Open Server
-                    </a>
-                    <a href="https://t.me/+Z1HSzcUk_OViM2E1" target="_blank" class="sn-alert-btn sn-alert-btn-request">
-                        🎬 Movies Request
-                    </a>
-                </div>
-            </div>
-        `;
-
-        mainDetailButtons.insertAdjacentHTML("afterend", alertHTML);
-        return true;
-    }
-
     let activeObserver = null;
     let fallbackInterval = null;
 
-    function startWatcher(e) {
+    function startWatcher(e, initFn) {
         if (!isItemDetailPage(e)) return;
-
-        if (initWarningBox()) return;
+        if (initFn()) return;
 
         if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
         if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
@@ -247,7 +253,7 @@
 
         activeObserver = new MutationObserver(function () {
             attempts++;
-            if (initWarningBox() || attempts >= maxAttempts) {
+            if (initFn() || attempts >= maxAttempts) {
                 if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
                 if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
             }
@@ -257,22 +263,65 @@
 
         fallbackInterval = setInterval(function () {
             attempts++;
-            if (initWarningBox() || attempts >= maxAttempts) {
+            if (initFn() || attempts >= maxAttempts) {
                 if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
                 if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
             }
         }, 120);
     }
 
-    document.addEventListener("viewbeforeshow", startWatcher);
-    document.addEventListener("viewshow", startWatcher);
-    window.addEventListener("hashchange", function () { startWatcher(); });
-    window.addEventListener("popstate", function () { startWatcher(); });
+    function initWarningBox() {
+        if (!isItemDetailPage()) return false;
+        const mainDetailButtons = getMainButtonsElement();
+        if (!mainDetailButtons) return false;
+
+        let existing = document.getElementById(alertId);
+        if (existing) {
+            if (existing.previousElementSibling === mainDetailButtons || existing.parentElement === mainDetailButtons.parentElement) return true;
+            existing.remove();
+        }
+
+        const cfg = window.SN_WARNING_CONFIG || {};
+        const fileUrl = cfg.fileServerUrl || "http://100.100.100.6/#SN_CDN";
+        const grpUrl = cfg.telegramGroupUrl || "https://t.me/+Z1HSzcUk_OViM2E1";
+        const chUrl = cfg.telegramChannelUrl || "https://t.me/+hlpz94rRbqQ4ODM1";
+
+        const alertHTML = `
+            <div id="${alertId}" class="sn-server-alert" role="alert">
+                <div class="sn-alert-content">
+                    <span class="sn-alert-icon">⚠️</span>
+                    <span class="sn-alert-text">
+                        ${cfg.messageHtml || ""}
+                    </span>
+                </div>
+                <div class="sn-alert-actions">
+                    <a href="${fileUrl}" target="_blank" rel="noopener noreferrer" class="sn-alert-btn">
+                        ⚡ Open Server
+                    </a>
+                    <a href="${grpUrl}" target="_blank" rel="noopener noreferrer" class="sn-alert-btn sn-alert-btn-request">
+                        💬 Group
+                    </a>
+                    <a href="${chUrl}" target="_blank" rel="noopener noreferrer" class="sn-alert-btn sn-alert-btn-channel">
+                        📢 Channel
+                    </a>
+                    <button class="sn-alert-close" title="Dismiss" aria-label="Close" onclick="this.closest('.sn-server-alert')?.remove();">✕</button>
+                </div>
+            </div>
+        `;
+
+        mainDetailButtons.insertAdjacentHTML("afterend", alertHTML);
+        return true;
+    }
+
+    document.addEventListener("viewbeforeshow", function (e) { startWatcher(e, initWarningBox); });
+    document.addEventListener("viewshow", function (e) { startWatcher(e, initWarningBox); });
+    window.addEventListener("hashchange", function () { startWatcher(null, initWarningBox); });
+    window.addEventListener("popstate", function () { startWatcher(null, initWarningBox); });
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", function () { startWatcher(); });
+        document.addEventListener("DOMContentLoaded", function () { startWatcher(null, initWarningBox); });
     } else {
-        startWatcher();
+        startWatcher(null, initWarningBox);
     }
 })();
 </script>

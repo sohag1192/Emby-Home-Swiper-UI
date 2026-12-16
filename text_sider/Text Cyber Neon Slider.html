@@ -1,9 +1,23 @@
+<!-- ========================================================================
+     ⚙️ EASY CONFIGURATION — Cyber Neon HUD Ticker
+     এখান থেকেই ব্যাজ ও স্ক্রলিং নোটিশ টেক্সট সহজে পরিবর্তন করুন
+     ======================================================================== -->
+<script>
+window.SN_CYBER_CONFIG = {
+    badgeText: "CYBER HUD",
+    noticeHtml: '⚡ সার্ভার লোড বা বাফারিং এড়াতে ডিরেক্ট হাই স্পিড লিংক: <a href="http://100.100.100.6/#SN_CDN" target="_blank" rel="noopener noreferrer" class="sn-cyber-link sn-cyber-link-portal">🚀 SN FILE SERVER</a> &nbsp;•&nbsp; 💡 10G BDIX Direct Streaming &amp; Download &nbsp;•&nbsp; 🎬 রিকুয়েস্ট ও আপডেট: <a href="https://t.me/+Z1HSzcUk_OViM2E1" target="_blank" rel="noopener noreferrer" class="sn-cyber-link sn-cyber-link-req">💬 Group</a> <a href="https://t.me/+hlpz94rRbqQ4ODM1" target="_blank" rel="noopener noreferrer" class="sn-cyber-link sn-cyber-link-ch">📢 Channel</a>'
+};
+</script>
+
 <style>
-    /* ========================================================
+    @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700;800&display=swap');
+
+/* ========================================================
        ⚡ Cyberpunk Neon HUD Ticker (text_sider)
        Supports Emby & Jellyfin Web | 100% Fluid & Mobile-Ready
        ======================================================== */
     .sn-cyber-outer {
+        font-family: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
         position: relative;
         width: 100%;
         box-sizing: border-box;
@@ -212,6 +226,28 @@
             font-size: 13px;
         }
     }
+
+    .sn-cyber-link-ch {
+        color: #c4b5fd;
+        background: rgba(139, 92, 246, 0.14);
+        border: 1px solid rgba(139, 92, 246, 0.45);
+    }
+    .sn-cyber-link-ch:hover {
+        background: #7c3aed;
+        color: #ffffff;
+        box-shadow: 0 0 12px rgba(124, 58, 237, 0.65);
+    }
+    .sn-cyber-link:focus-visible,
+    .sn-cyber-close:focus-visible {
+        outline: 2px solid #00f0ff !important;
+        outline-offset: 2px !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .sn-cyber-outer::before, .sn-cyber-eq span, .sn-cyber-track {
+            animation: none !important;
+        }
+        .sn-cyber-track-wrap { overflow-x: auto; }
+    }
 </style>
 
 <script>
@@ -219,23 +255,26 @@
     'use strict';
     const tickerOuterId = "sn-cyber-neon-slider";
 
-    // Universal selector for Emby & Jellyfin (Desktop & Mobile)
+    // Universal selector for Emby 4.10.3.0+ & Jellyfin (Desktop & Mobile)
     function getMainButtonsElement() {
+        const activeBtns = document.querySelectorAll(".mainDetailButtons:not(.hide)");
+        for (let i = 0; i < activeBtns.length; i++) {
+            const page = activeBtns[i].closest(".view, .page, .itemView");
+            if (page && (page.classList.contains("page-hidden") || page.classList.contains("hide"))) continue;
+            return activeBtns[i];
+        }
         return document.querySelector(
-            // Emby Desktop (inside emby-scroller)
+            ".itemView:not(.page-hidden) .mainDetailButtons:not(.hide), " +
             "div[is='emby-scroller']:not(.hide) .mainDetailButtons:not(.hide), " +
-            // Emby Mobile (emby-scroller is absent or inside .itemDetailPage / .page)
             "div.itemDetailPage:not(.hide) .mainDetailButtons:not(.hide), " +
             "div.page:not(.hide) .mainDetailButtons:not(.hide), " +
             ".detailRibbon:not(.hide) .mainDetailButtons:not(.hide), " +
             ".mainDetailButtons:not(.hide), " +
             ".mainDetailButtons, " +
-            // Jellyfin Desktop & Mobile
             "div.itemDetailPage:not(.hide) div.detailPagePrimaryContainer:not(.hide), " +
             "div.itemDetailPage:not(.hide) .detailPagePrimaryContent:not(.hide), " +
             ".detailPagePrimaryContainer:not(.hide), " +
             ".detailPagePrimaryContainer, " +
-            // Custom skins & fallbacks
             "div.itemDetailPage:not(.hide) .detailRibbon:not(.hide), " +
             ".detailRibbon"
         );
@@ -253,21 +292,51 @@
         return hash.includes("item?id=") || hash.includes("#!/item") || href.includes("/item?id=") || href.includes("#!/item");
     }
 
+    let activeObserver = null;
+    let fallbackInterval = null;
+
+    function startWatcher(e, initFn) {
+        if (!isItemDetailPage(e)) return;
+        if (initFn()) return;
+
+        if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
+        if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
+
+        let attempts = 0;
+        const maxAttempts = 50;
+
+        activeObserver = new MutationObserver(function () {
+            attempts++;
+            if (initFn() || attempts >= maxAttempts) {
+                if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
+                if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
+            }
+        });
+
+        activeObserver.observe(document.body, { childList: true, subtree: true });
+
+        fallbackInterval = setInterval(function () {
+            attempts++;
+            if (initFn() || attempts >= maxAttempts) {
+                if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
+                if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
+            }
+        }, 120);
+    }
+
     function initCyberNeonSlider() {
         if (!isItemDetailPage()) return false;
-
         const mainDetailButtons = getMainButtonsElement();
         if (!mainDetailButtons) return false;
 
         let existing = document.getElementById(tickerOuterId);
         if (existing) {
-            if (existing.previousElementSibling === mainDetailButtons || existing.parentElement === mainDetailButtons.parentElement) {
-                return true;
-            }
+            if (existing.previousElementSibling === mainDetailButtons || existing.parentElement === mainDetailButtons.parentElement) return true;
             existing.remove();
         }
 
-        const noticeText = '⚡ সার্ভার লোড বা বাফারিং এড়াতে ডিরেক্ট হাই স্পিড লিংক: <a href="http://100.100.100.6/#SN_CDN" target="_blank" class="sn-cyber-link sn-cyber-link-portal">🚀 SN FILE SERVER</a> &nbsp; • &nbsp; 💡 10G BDIX Direct Streaming & Download &nbsp; • &nbsp; 🎬 মুভি বা সিরিজ রিকুয়েস্ট: <a href="https://t.me/+Z1HSzcUk_OViM2E1" target="_blank" class="sn-cyber-link sn-cyber-link-req">🎬 Movies Request</a>';
+        const cfg = window.SN_CYBER_CONFIG || {};
+        const noticeText = cfg.noticeHtml || "";
 
         const tickerHtml = `
             <div id="${tickerOuterId}" class="sn-cyber-outer" role="alert">
@@ -276,7 +345,7 @@
                         <div class="sn-cyber-eq">
                             <span></span><span></span><span></span><span></span>
                         </div>
-                        <span>CYBER HUD</span>
+                        <span>${cfg.badgeText || "CYBER HUD"}</span>
                     </div>
 
                     <div class="sn-cyber-track-wrap">
@@ -295,48 +364,15 @@
         return true;
     }
 
-    let activeObserver = null;
-    let fallbackInterval = null;
-
-    function startWatcher(e) {
-        if (!isItemDetailPage(e)) return;
-
-        if (initCyberNeonSlider()) return;
-
-        if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
-        if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
-
-        let attempts = 0;
-        const maxAttempts = 50;
-
-        activeObserver = new MutationObserver(function () {
-            attempts++;
-            if (initCyberNeonSlider() || attempts >= maxAttempts) {
-                if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
-                if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
-            }
-        });
-
-        activeObserver.observe(document.body, { childList: true, subtree: true });
-
-        fallbackInterval = setInterval(function () {
-            attempts++;
-            if (initCyberNeonSlider() || attempts >= maxAttempts) {
-                if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
-                if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
-            }
-        }, 120);
-    }
-
-    document.addEventListener("viewbeforeshow", startWatcher);
-    document.addEventListener("viewshow", startWatcher);
-    window.addEventListener("hashchange", function () { startWatcher(); });
-    window.addEventListener("popstate", function () { startWatcher(); });
+    document.addEventListener("viewbeforeshow", function (e) { startWatcher(e, initCyberNeonSlider); });
+    document.addEventListener("viewshow", function (e) { startWatcher(e, initCyberNeonSlider); });
+    window.addEventListener("hashchange", function () { startWatcher(null, initCyberNeonSlider); });
+    window.addEventListener("popstate", function () { startWatcher(null, initCyberNeonSlider); });
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", function () { startWatcher(); });
+        document.addEventListener("DOMContentLoaded", function () { startWatcher(null, initCyberNeonSlider); });
     } else {
-        startWatcher();
+        startWatcher(null, initCyberNeonSlider);
     }
 })();
 </script>

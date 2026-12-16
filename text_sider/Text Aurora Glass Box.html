@@ -1,9 +1,37 @@
+<!-- ========================================================================
+     ⚙️ EASY CONFIGURATION — Aurora VIP Notice Card
+     এখান থেকেই টাইটেল, মেসেজ ও লিংকগুলো সহজে পরিবর্তন করুন
+     ======================================================================== -->
+<script>
+window.SN_AURORA_CONFIG = {
+    titleBn: "ভিআইপি নোটিশ",
+    titleEn: "VIP Notice",
+    statusBadge: "HIGH SPEED CDN",
+    chips: [
+        { text: "🎬 4K UHD DIRECT", style: "sn-chip-red" },
+        { text: "⚡ ZERO BUFFER", style: "sn-chip-blue" },
+        { text: "🚀 10G BDIX PORTAL", style: "sn-chip-purple" }
+    ],
+    fileServerUrl: "http://100.100.100.6/#SN_CDN",
+    telegramGroupUrl: "https://t.me/+Z1HSzcUk_OViM2E1",
+    telegramChannelUrl: "https://t.me/+hlpz94rRbqQ4ODM1",
+    messageBn: 'বাফারিং ছাড়াই 10G BDIX স্পিডে দেখতে <a href="http://100.100.100.6/#SN_CDN" target="_blank" rel="noopener noreferrer">SN FILE SERVER</a> ব্যবহার করুন। রিকুয়েস্ট ও আপডেটের জন্য <a href="https://t.me/+Z1HSzcUk_OViM2E1" target="_blank" rel="noopener noreferrer">Group</a> ও <a href="https://t.me/+hlpz94rRbqQ4ODM1" target="_blank" rel="noopener noreferrer">Channel</a>-এ জয়েন করুন।',
+    messageEn: 'Use <a href="http://100.100.100.6/#SN_CDN" target="_blank" rel="noopener noreferrer">SN FILE SERVER</a> for buffer-free 10G BDIX speed. Join our <a href="https://t.me/+Z1HSzcUk_OViM2E1" target="_blank" rel="noopener noreferrer">Group</a> &amp; <a href="https://t.me/+hlpz94rRbqQ4ODM1" target="_blank" rel="noopener noreferrer">Channel</a> for requests &amp; updates.',
+    btnPortalText: "🚀 Open SN File Server",
+    btnGroupText: "💬 Telegram Group",
+    btnChannelText: "📢 Telegram Channel"
+};
+</script>
+
 <style>
-    /* ========================================================
+    @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700;800&display=swap');
+
+/* ========================================================
        🌌 Aurora VIP Glassmorphism Notice Card (text_sider)
        Supports Emby & Jellyfin Web | 100% Fluid & Mobile-Ready
        ======================================================== */
     .sn-aurora-wrapper {
+        font-family: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
         width: 100%;
         box-sizing: border-box;
         position: relative;
@@ -299,6 +327,32 @@
         text-decoration: none;
     }
 
+    .sn-btn-channel {
+        background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
+    }
+
+    .sn-btn-channel:hover {
+        background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+        box-shadow: 0 6px 20px rgba(124, 58, 237, 0.6);
+        transform: translateY(-2px);
+        color: #ffffff;
+        text-decoration: none;
+    }
+
+    .sn-aurora-btn:focus-visible,
+    .sn-aurora-close:focus-visible {
+        outline: 2px solid #22d3ee !important;
+        outline-offset: 2px !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sn-aurora-wrapper, .sn-aurora-wrapper::before, .sn-aurora-icon, .sn-aurora-dot {
+            animation: none !important;
+        }
+    }
+
     /* 📱 Mobile Responsiveness */
     @media (max-width: 600px) {
         .sn-aurora-wrapper {
@@ -400,7 +454,8 @@
             gap: 6px;
         }
 
-        .sn-btn-telegram {
+        .sn-btn-telegram,
+        .sn-btn-channel {
             display: inline-flex !important;
             align-items: center;
             justify-content: center;
@@ -414,23 +469,26 @@
     'use strict';
     const cardWrapperId = "sn-aurora-vip-wrapper";
 
-    // Universal selector for Emby & Jellyfin (Desktop & Mobile)
+    // Universal selector for Emby 4.10.3.0+ & Jellyfin (Desktop & Mobile)
     function getMainButtonsElement() {
+        const activeBtns = document.querySelectorAll(".mainDetailButtons:not(.hide)");
+        for (let i = 0; i < activeBtns.length; i++) {
+            const page = activeBtns[i].closest(".view, .page, .itemView");
+            if (page && (page.classList.contains("page-hidden") || page.classList.contains("hide"))) continue;
+            return activeBtns[i];
+        }
         return document.querySelector(
-            // Emby Desktop (inside emby-scroller)
+            ".itemView:not(.page-hidden) .mainDetailButtons:not(.hide), " +
             "div[is='emby-scroller']:not(.hide) .mainDetailButtons:not(.hide), " +
-            // Emby Mobile (emby-scroller is absent or inside .itemDetailPage / .page)
             "div.itemDetailPage:not(.hide) .mainDetailButtons:not(.hide), " +
             "div.page:not(.hide) .mainDetailButtons:not(.hide), " +
             ".detailRibbon:not(.hide) .mainDetailButtons:not(.hide), " +
             ".mainDetailButtons:not(.hide), " +
             ".mainDetailButtons, " +
-            // Jellyfin Desktop & Mobile
             "div.itemDetailPage:not(.hide) div.detailPagePrimaryContainer:not(.hide), " +
             "div.itemDetailPage:not(.hide) .detailPagePrimaryContent:not(.hide), " +
             ".detailPagePrimaryContainer:not(.hide), " +
             ".detailPagePrimaryContainer, " +
-            // Custom skins & fallbacks
             "div.itemDetailPage:not(.hide) .detailRibbon:not(.hide), " +
             ".detailRibbon"
         );
@@ -448,70 +506,12 @@
         return hash.includes("item?id=") || hash.includes("#!/item") || href.includes("/item?id=") || href.includes("#!/item");
     }
 
-    function initAuroraCard() {
-        if (!isItemDetailPage()) return false;
-
-        const mainDetailButtons = getMainButtonsElement();
-        if (!mainDetailButtons) return false;
-
-        let existing = document.getElementById(cardWrapperId);
-        if (existing) {
-            if (existing.previousElementSibling === mainDetailButtons || existing.parentElement === mainDetailButtons.parentElement) {
-                return true;
-            }
-            existing.remove();
-        }
-
-        const cardHtml = `
-            <div id="${cardWrapperId}" class="sn-aurora-wrapper" role="alert">
-                <div class="sn-aurora-header">
-                    <div class="sn-aurora-title-wrap">
-                        <span class="sn-aurora-icon">✨</span>
-                        <h4 class="sn-aurora-title">ভিআইপি নোটিশ <span class="sn-title-sub">| VIP Notice</span></h4>
-                    </div>
-                    <div class="sn-aurora-header-right">
-                        <span class="sn-aurora-status"><span class="sn-aurora-dot"></span>HIGH SPEED CDN</span>
-                        <button class="sn-aurora-close" title="Dismiss" aria-label="Close" onclick="this.closest('.sn-aurora-wrapper')?.remove();">✕</button>
-                    </div>
-                </div>
-
-                <div class="sn-aurora-chips">
-                    <span class="sn-chip sn-chip-red">🎬 4K UHD DIRECT</span>
-                    <span class="sn-chip sn-chip-blue">⚡ ZERO BUFFER</span>
-                    <span class="sn-chip sn-chip-purple">🚀 10G BDIX PORTAL</span>
-                </div>
-
-                <div class="sn-aurora-body">
-                    <p class="sn-aurora-text">
-                        <span class="sn-lang-badge sn-lang-bn">বাংলা</span> বাফারিং এড়াতে 10G BDIX ফুল স্পিডে 4K স্ট্রিমিং ও দ্রুত ডাউনলোডের জন্য <a href="http://100.100.100.6/#SN_CDN" target="_blank">SN FILE SERVER</a> ব্যবহার করুন। পছন্দের মুভি বা সিরিজ রিকুয়েস্ট করতে <a href="https://t.me/+Z1HSzcUk_OViM2E1" target="_blank">Movies Request</a> বাটনে ক্লিক করুন।
-                    </p>
-                    <p class="sn-aurora-text">
-                        <span class="sn-lang-badge sn-lang-en">ENG</span> To bypass buffering and enjoy direct 10G BDIX 4K streaming or downloads, use <a href="http://100.100.100.6/#SN_CDN" target="_blank">SN FILE SERVER</a>. Tap <a href="https://t.me/+Z1HSzcUk_OViM2E1" target="_blank">Movies Request</a> for any missing movie or TV show.
-                    </p>
-                </div>
-
-                <div class="sn-aurora-actions">
-                    <a href="http://100.100.100.6/#SN_CDN" target="_blank" class="sn-aurora-btn sn-btn-portal">
-                        🚀 Open SN File Server
-                    </a>
-                    <a href="https://t.me/+Z1HSzcUk_OViM2E1" target="_blank" class="sn-aurora-btn sn-btn-telegram">
-                        🎬 Movies Request
-                    </a>
-                </div>
-            </div>
-        `;
-
-        mainDetailButtons.insertAdjacentHTML("afterend", cardHtml);
-        return true;
-    }
-
     let activeObserver = null;
     let fallbackInterval = null;
 
-    function startWatcher(e) {
+    function startWatcher(e, initFn) {
         if (!isItemDetailPage(e)) return;
-
-        if (initAuroraCard()) return;
+        if (initFn()) return;
 
         if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
         if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
@@ -521,7 +521,7 @@
 
         activeObserver = new MutationObserver(function () {
             attempts++;
-            if (initAuroraCard() || attempts >= maxAttempts) {
+            if (initFn() || attempts >= maxAttempts) {
                 if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
                 if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
             }
@@ -531,22 +531,78 @@
 
         fallbackInterval = setInterval(function () {
             attempts++;
-            if (initAuroraCard() || attempts >= maxAttempts) {
+            if (initFn() || attempts >= maxAttempts) {
                 if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
                 if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
             }
         }, 120);
     }
 
-    document.addEventListener("viewbeforeshow", startWatcher);
-    document.addEventListener("viewshow", startWatcher);
-    window.addEventListener("hashchange", function () { startWatcher(); });
-    window.addEventListener("popstate", function () { startWatcher(); });
+    function initAuroraCard() {
+        if (!isItemDetailPage()) return false;
+        const mainDetailButtons = getMainButtonsElement();
+        if (!mainDetailButtons) return false;
+
+        let existing = document.getElementById(cardWrapperId);
+        if (existing) {
+            if (existing.previousElementSibling === mainDetailButtons || existing.parentElement === mainDetailButtons.parentElement) return true;
+            existing.remove();
+        }
+
+        const cfg = window.SN_AURORA_CONFIG || {};
+        const chipsHtml = (cfg.chips || []).map(c => `<span class="sn-chip ${c.style}">${c.text}</span>`).join("");
+
+        const cardHtml = `
+            <div id="${cardWrapperId}" class="sn-aurora-wrapper" role="alert">
+                <div class="sn-aurora-header">
+                    <div class="sn-aurora-title-wrap">
+                        <span class="sn-aurora-icon">✨</span>
+                        <h4 class="sn-aurora-title">${cfg.titleBn || "ভিআইপি নোটিশ"} <span class="sn-title-sub">| ${cfg.titleEn || "VIP Notice"}</span></h4>
+                    </div>
+                    <div class="sn-aurora-header-right">
+                        <span class="sn-aurora-status"><span class="sn-aurora-dot"></span>${cfg.statusBadge || "HIGH SPEED CDN"}</span>
+                        <button class="sn-aurora-close" title="Dismiss" aria-label="Close" onclick="this.closest('.sn-aurora-wrapper')?.remove();">✕</button>
+                    </div>
+                </div>
+
+                <div class="sn-aurora-chips">${chipsHtml}</div>
+
+                <div class="sn-aurora-body">
+                    <p class="sn-aurora-text">
+                        <span class="sn-lang-badge sn-lang-bn">বাংলা</span> ${cfg.messageBn || ""}
+                    </p>
+                    <p class="sn-aurora-text">
+                        <span class="sn-lang-badge sn-lang-en">ENG</span> ${cfg.messageEn || ""}
+                    </p>
+                </div>
+
+                <div class="sn-aurora-actions">
+                    <a href="${cfg.fileServerUrl || '#'}" target="_blank" rel="noopener noreferrer" class="sn-aurora-btn sn-btn-portal">
+                        ${cfg.btnPortalText || "🚀 Open SN File Server"}
+                    </a>
+                    <a href="${cfg.telegramGroupUrl || '#'}" target="_blank" rel="noopener noreferrer" class="sn-aurora-btn sn-btn-telegram">
+                        ${cfg.btnGroupText || "💬 Telegram Group"}
+                    </a>
+                    <a href="${cfg.telegramChannelUrl || '#'}" target="_blank" rel="noopener noreferrer" class="sn-aurora-btn sn-btn-channel">
+                        ${cfg.btnChannelText || "📢 Telegram Channel"}
+                    </a>
+                </div>
+            </div>
+        `;
+
+        mainDetailButtons.insertAdjacentHTML("afterend", cardHtml);
+        return true;
+    }
+
+    document.addEventListener("viewbeforeshow", function (e) { startWatcher(e, initAuroraCard); });
+    document.addEventListener("viewshow", function (e) { startWatcher(e, initAuroraCard); });
+    window.addEventListener("hashchange", function () { startWatcher(null, initAuroraCard); });
+    window.addEventListener("popstate", function () { startWatcher(null, initAuroraCard); });
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", function () { startWatcher(); });
+        document.addEventListener("DOMContentLoaded", function () { startWatcher(null, initAuroraCard); });
     } else {
-        startWatcher();
+        startWatcher(null, initAuroraCard);
     }
 })();
 </script>

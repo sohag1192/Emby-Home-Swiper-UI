@@ -1,9 +1,23 @@
+<!-- ========================================================================
+     ⚙️ EASY CONFIGURATION — Scrolling Marquee Ticker
+     এখান থেকেই ব্যাজ ও স্ক্রলিং নোটিশ টেক্সট সহজে পরিবর্তন করুন
+     ======================================================================== -->
+<script>
+window.SN_TICKER_CONFIG = {
+    badgeText: "NOTICE",
+    noticeHtml: '⚡ সার্ভার লোড বা বাফারিং এড়াতে এবং দ্রুত ডাউনলোডে: <a href="http://100.100.100.6/#SN_CDN" target="_blank" rel="noopener noreferrer">SN FILE SERVER (100.100.100.6)</a> ব্যবহার করুন &nbsp;•&nbsp; 🟢 10G BDIX Ultra HD Streaming &nbsp;•&nbsp; 💬 <a href="https://t.me/+Z1HSzcUk_OViM2E1" target="_blank" rel="noopener noreferrer" class="sn-link-request">Telegram Group</a> &nbsp;•&nbsp; 📢 <a href="https://t.me/+hlpz94rRbqQ4ODM1" target="_blank" rel="noopener noreferrer" class="sn-link-channel">Telegram Channel</a>'
+};
+</script>
+
 <style>
-    /* ========================================================
+    @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700;800&display=swap');
+
+/* ========================================================
        🎬 Premium Scrolling Ticker / Notice Bar (text_sider)
        Supports Emby & Jellyfin Web | Fully Responsive & Mobile-Ready
        ======================================================== */
     .sn-slider-wrapper {
+        font-family: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
         width: 100%;
         box-sizing: border-box;
         overflow: hidden;
@@ -169,6 +183,19 @@
             font-size: 13px;
         }
     }
+
+    .sn-slider-content .sn-link-channel {
+        color: #c4b5fd;
+        border-bottom-color: rgba(196, 181, 253, 0.45);
+    }
+    .sn-slider-content a:focus-visible,
+    .sn-slider-close:focus-visible {
+        outline: 2px solid #22d3ee !important;
+        outline-offset: 2px !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .sn-pulse-dot, .sn-slider-content { animation: none !important; }
+    }
 </style>
 
 <script>
@@ -176,23 +203,26 @@
     'use strict';
     const sliderWrapperId = "sn-text-slider-wrapper";
 
-    // Universal selector for Emby & Jellyfin (Desktop & Mobile)
+    // Universal selector for Emby 4.10.3.0+ & Jellyfin (Desktop & Mobile)
     function getMainButtonsElement() {
+        const activeBtns = document.querySelectorAll(".mainDetailButtons:not(.hide)");
+        for (let i = 0; i < activeBtns.length; i++) {
+            const page = activeBtns[i].closest(".view, .page, .itemView");
+            if (page && (page.classList.contains("page-hidden") || page.classList.contains("hide"))) continue;
+            return activeBtns[i];
+        }
         return document.querySelector(
-            // Emby Desktop (inside emby-scroller)
+            ".itemView:not(.page-hidden) .mainDetailButtons:not(.hide), " +
             "div[is='emby-scroller']:not(.hide) .mainDetailButtons:not(.hide), " +
-            // Emby Mobile (emby-scroller is absent or inside .itemDetailPage / .page)
             "div.itemDetailPage:not(.hide) .mainDetailButtons:not(.hide), " +
             "div.page:not(.hide) .mainDetailButtons:not(.hide), " +
             ".detailRibbon:not(.hide) .mainDetailButtons:not(.hide), " +
             ".mainDetailButtons:not(.hide), " +
             ".mainDetailButtons, " +
-            // Jellyfin Desktop & Mobile
             "div.itemDetailPage:not(.hide) div.detailPagePrimaryContainer:not(.hide), " +
             "div.itemDetailPage:not(.hide) .detailPagePrimaryContent:not(.hide), " +
             ".detailPagePrimaryContainer:not(.hide), " +
             ".detailPagePrimaryContainer, " +
-            // Custom skins & fallbacks
             "div.itemDetailPage:not(.hide) .detailRibbon:not(.hide), " +
             ".detailRibbon"
         );
@@ -210,27 +240,57 @@
         return hash.includes("item?id=") || hash.includes("#!/item") || href.includes("/item?id=") || href.includes("#!/item");
     }
 
+    let activeObserver = null;
+    let fallbackInterval = null;
+
+    function startWatcher(e, initFn) {
+        if (!isItemDetailPage(e)) return;
+        if (initFn()) return;
+
+        if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
+        if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
+
+        let attempts = 0;
+        const maxAttempts = 50;
+
+        activeObserver = new MutationObserver(function () {
+            attempts++;
+            if (initFn() || attempts >= maxAttempts) {
+                if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
+                if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
+            }
+        });
+
+        activeObserver.observe(document.body, { childList: true, subtree: true });
+
+        fallbackInterval = setInterval(function () {
+            attempts++;
+            if (initFn() || attempts >= maxAttempts) {
+                if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
+                if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
+            }
+        }, 120);
+    }
+
     function initSlider() {
         if (!isItemDetailPage()) return false;
-
         const mainDetailButtons = getMainButtonsElement();
         if (!mainDetailButtons) return false;
 
         let existingSlider = document.getElementById(sliderWrapperId);
         if (existingSlider) {
-            if (existingSlider.previousElementSibling === mainDetailButtons || existingSlider.parentElement === mainDetailButtons.parentElement) {
-                return true;
-            }
+            if (existingSlider.previousElementSibling === mainDetailButtons || existingSlider.parentElement === mainDetailButtons.parentElement) return true;
             existingSlider.remove();
         }
 
-        const noticeText = '⚡ সার্ভার লোড বা বাফারিং এড়াতে এবং দ্রুত ডাউনলোডে: <a href="http://100.100.100.6/#SN_CDN" target="_blank">SN FILE SERVER (100.100.100.6)</a> ব্যবহার করুন &nbsp;•&nbsp; 🟢 10G BDIX Ultra HD Fast Streaming & Direct Download! &nbsp;•&nbsp; 🎬 <a href="https://t.me/+Z1HSzcUk_OViM2E1" target="_blank" class="sn-link-request">Movies Request</a>';
+        const cfg = window.SN_TICKER_CONFIG || {};
+        const noticeText = cfg.noticeHtml || "";
 
         const sliderHtml = `
             <div id="${sliderWrapperId}" class="sn-slider-wrapper" role="alert">
                 <div class="sn-slider-badge">
                     <span class="sn-pulse-dot"></span>
-                    <span>NOTICE</span>
+                    <span>${cfg.badgeText || "NOTICE"}</span>
                 </div>
                 <div class="sn-marquee-container">
                     <div class="sn-slider-content">
@@ -246,48 +306,15 @@
         return true;
     }
 
-    let activeObserver = null;
-    let fallbackInterval = null;
-
-    function startWatcher(e) {
-        if (!isItemDetailPage(e)) return;
-
-        if (initSlider()) return;
-
-        if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
-        if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
-
-        let attempts = 0;
-        const maxAttempts = 50;
-
-        activeObserver = new MutationObserver(function () {
-            attempts++;
-            if (initSlider() || attempts >= maxAttempts) {
-                if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
-                if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
-            }
-        });
-
-        activeObserver.observe(document.body, { childList: true, subtree: true });
-
-        fallbackInterval = setInterval(function () {
-            attempts++;
-            if (initSlider() || attempts >= maxAttempts) {
-                if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
-                if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
-            }
-        }, 120);
-    }
-
-    document.addEventListener("viewbeforeshow", startWatcher);
-    document.addEventListener("viewshow", startWatcher);
-    window.addEventListener("hashchange", function () { startWatcher(); });
-    window.addEventListener("popstate", function () { startWatcher(); });
+    document.addEventListener("viewbeforeshow", function (e) { startWatcher(e, initSlider); });
+    document.addEventListener("viewshow", function (e) { startWatcher(e, initSlider); });
+    window.addEventListener("hashchange", function () { startWatcher(null, initSlider); });
+    window.addEventListener("popstate", function () { startWatcher(null, initSlider); });
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", function () { startWatcher(); });
+        document.addEventListener("DOMContentLoaded", function () { startWatcher(null, initSlider); });
     } else {
-        startWatcher();
+        startWatcher(null, initSlider);
     }
 })();
 </script>

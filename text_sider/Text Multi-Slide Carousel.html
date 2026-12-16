@@ -1,9 +1,26 @@
+<!-- ========================================================================
+     ⚙️ EASY CONFIGURATION — Multi-Slide Carousel Notice Card
+     এখান থেকেই স্লাইড সংখ্যা, সময় ও লিংক পরিবর্তন করুন
+     ======================================================================== -->
+<script>
+window.SN_CAROUSEL_CONFIG = {
+    badgeText: "📢 ANNOUNCEMENTS",
+    slideDurationMs: 5000,
+    fileServerUrl: "http://100.100.100.6/#SN_CDN",
+    telegramGroupUrl: "https://t.me/+Z1HSzcUk_OViM2E1",
+    telegramChannelUrl: "https://t.me/+hlpz94rRbqQ4ODM1"
+};
+</script>
+
 <style>
-    /* ========================================================
+    @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700;800&display=swap');
+
+/* ========================================================
        🎠 Interactive Multi-Slide Carousel Card (text_sider)
        Supports Emby & Jellyfin Web | 100% Fluid & Mobile-Ready
        ======================================================== */
     .sn-carousel-card {
+        font-family: 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
         width: 100%;
         box-sizing: border-box;
         background: linear-gradient(135deg, rgba(30, 30, 42, 0.9) 0%, rgba(18, 18, 26, 0.95) 100%);
@@ -313,34 +330,55 @@
             width: 100%;
         }
     }
+
+    .sn-c-btn-purple {
+        background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+    }
+    .sn-c-btn-purple:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+        color: #ffffff;
+    }
+    .sn-c-btn:focus-visible,
+    .sn-c-nav-btn:focus-visible,
+    .sn-c-close-btn:focus-visible {
+        outline: 2px solid #22d3ee !important;
+        outline-offset: 2px !important;
+    }
 </style>
 
 <script>
 (function () {
     'use strict';
     const cardId = "sn-multi-carousel-card";
-    let progressTimer = null;
+    const cfg = window.SN_CAROUSEL_CONFIG || {};
     let currentSlide = 0;
-    const slideDuration = 5000;
     const totalSlides = 3;
+    let progressTimer = null;
+    const slideDuration = cfg.slideDurationMs || 5000;
 
-    // Universal selector for Emby & Jellyfin (Desktop & Mobile)
+    // Universal selector for Emby 4.10.3.0+ & Jellyfin (Desktop & Mobile)
     function getMainButtonsElement() {
+        const activeBtns = document.querySelectorAll(".mainDetailButtons:not(.hide)");
+        for (let i = 0; i < activeBtns.length; i++) {
+            const page = activeBtns[i].closest(".view, .page, .itemView");
+            if (page && (page.classList.contains("page-hidden") || page.classList.contains("hide"))) continue;
+            return activeBtns[i];
+        }
         return document.querySelector(
-            // Emby Desktop (inside emby-scroller)
+            ".itemView:not(.page-hidden) .mainDetailButtons:not(.hide), " +
             "div[is='emby-scroller']:not(.hide) .mainDetailButtons:not(.hide), " +
-            // Emby Mobile (emby-scroller is absent or inside .itemDetailPage / .page)
             "div.itemDetailPage:not(.hide) .mainDetailButtons:not(.hide), " +
             "div.page:not(.hide) .mainDetailButtons:not(.hide), " +
             ".detailRibbon:not(.hide) .mainDetailButtons:not(.hide), " +
             ".mainDetailButtons:not(.hide), " +
             ".mainDetailButtons, " +
-            // Jellyfin Desktop & Mobile
             "div.itemDetailPage:not(.hide) div.detailPagePrimaryContainer:not(.hide), " +
             "div.itemDetailPage:not(.hide) .detailPagePrimaryContent:not(.hide), " +
             ".detailPagePrimaryContainer:not(.hide), " +
             ".detailPagePrimaryContainer, " +
-            // Custom skins & fallbacks
             "div.itemDetailPage:not(.hide) .detailRibbon:not(.hide), " +
             ".detailRibbon"
         );
@@ -358,35 +396,59 @@
         return hash.includes("item?id=") || hash.includes("#!/item") || href.includes("/item?id=") || href.includes("#!/item");
     }
 
+    let activeObserver = null;
+    let fallbackInterval = null;
+
+    function startWatcher(e, initFn) {
+        if (!isItemDetailPage(e)) return;
+        if (initFn()) return;
+
+        if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
+        if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
+
+        let attempts = 0;
+        const maxAttempts = 50;
+
+        activeObserver = new MutationObserver(function () {
+            attempts++;
+            if (initFn() || attempts >= maxAttempts) {
+                if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
+                if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
+            }
+        });
+
+        activeObserver.observe(document.body, { childList: true, subtree: true });
+
+        fallbackInterval = setInterval(function () {
+            attempts++;
+            if (initFn() || attempts >= maxAttempts) {
+                if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
+                if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
+            }
+        }, 120);
+    }
+
     function goToSlide(index) {
         const card = document.getElementById(cardId);
         if (!card) return;
 
         currentSlide = (index + totalSlides) % totalSlides;
-        
+        window.snCurrentSlide = currentSlide;
+
         const slides = card.querySelectorAll('.sn-c-slide');
         const dots = card.querySelectorAll('.sn-c-dot');
         const countSpan = card.querySelector('.sn-c-count');
 
-        slides.forEach((s, idx) => {
-            s.classList.toggle('active', idx === currentSlide);
-        });
-
-        dots.forEach((d, idx) => {
-            d.classList.toggle('active', idx === currentSlide);
-        });
-
-        if (countSpan) {
-            countSpan.innerText = `${currentSlide + 1} / ${totalSlides}`;
-        }
+        slides.forEach((s, idx) => s.classList.toggle('active', idx === currentSlide));
+        dots.forEach((d, idx) => d.classList.toggle('active', idx === currentSlide));
+        if (countSpan) countSpan.innerText = `${currentSlide + 1} / ${totalSlides}`;
 
         resetProgress();
     }
 
-    window.snCarouselGo = goToSlide;
-
     function resetProgress() {
         clearInterval(progressTimer);
+        clearInterval(window.snProgressTimer);
         const bar = document.querySelector(`#${cardId} .sn-c-progress-bar`);
         if (!bar) return;
 
@@ -394,7 +456,7 @@
         const step = 50;
         bar.style.width = "0%";
 
-        progressTimer = setInterval(function() {
+        progressTimer = setInterval(function () {
             elapsed += step;
             let percent = Math.min(100, (elapsed / slideDuration) * 100);
             bar.style.width = percent + "%";
@@ -403,33 +465,37 @@
                 goToSlide(currentSlide + 1);
             }
         }, step);
+        window.snProgressTimer = progressTimer;
     }
 
+    window.snCarouselGo = goToSlide;
     window.snResetProgress = resetProgress;
 
     function initCarouselCard() {
         if (!isItemDetailPage()) return false;
-
         const mainDetailButtons = getMainButtonsElement();
         if (!mainDetailButtons) return false;
 
         let existing = document.getElementById(cardId);
         if (existing) {
-            if (existing.previousElementSibling === mainDetailButtons || existing.parentElement === mainDetailButtons.parentElement) {
-                return true;
-            }
+            if (existing.previousElementSibling === mainDetailButtons || existing.parentElement === mainDetailButtons.parentElement) return true;
             clearInterval(progressTimer);
+            clearInterval(window.snProgressTimer);
             existing.remove();
         }
+
+        const fileUrl = cfg.fileServerUrl || "http://100.100.100.6/#SN_CDN";
+        const grpUrl = cfg.telegramGroupUrl || "https://t.me/+Z1HSzcUk_OViM2E1";
+        const chUrl = cfg.telegramChannelUrl || "https://t.me/+hlpz94rRbqQ4ODM1";
 
         const cardHtml = `
             <div id="${cardId}" class="sn-carousel-card" role="region" aria-label="Notices Carousel"
                  onmouseenter="clearInterval(window.snProgressTimer);"
-                 onmouseleave="window.snResetProgress ? window.snResetProgress() : null;">
+                 onmouseleave="window.snResetProgress && window.snResetProgress();">
                 
                 <div class="sn-c-topbar">
                     <div class="sn-c-badge-group">
-                        <span class="sn-c-badge">📢 ANNOUNCEMENTS</span>
+                        <span class="sn-c-badge">${cfg.badgeText || "📢 ANNOUNCEMENTS"}</span>
                         <span class="sn-c-count">1 / 3</span>
                     </div>
 
@@ -441,38 +507,37 @@
                 </div>
 
                 <div class="sn-c-viewport">
-                    <!-- Slide 1: Fast CDN -->
                     <div class="sn-c-slide active">
                         <h4 class="sn-c-slide-title">🚀 ফাস্ট সিডিএন পোর্টাল | High-Speed CDN Server</h4>
                         <p class="sn-c-slide-desc">
-                            সার্ভারে অতিরিক্ত চাপের কারণে ভিডিও বাফারিং হতে পারে। নিরবচ্ছিন্ন 4K প্লেব্যাক ও আল্ট্রা-ফাস্ট ডিরেক্ট স্ট্রিমিংয়ের জন্য <a href="http://100.100.100.6/#SN_CDN" target="_blank">SN FILE SERVER</a> ব্যবহার করুন।
+                            সার্ভারে অতিরিক্ত চাপের কারণে ভিডিও বাফারিং হতে পারে। নিরবচ্ছিন্ন 4K প্লেব্যাক ও আল্ট্রা-ফাস্ট ডিরেক্ট স্ট্রিমিংয়ের জন্য <a href="${fileUrl}" target="_blank" rel="noopener noreferrer">SN FILE SERVER</a> ব্যবহার করুন।
                         </p>
                         <div class="sn-c-actions">
-                            <a href="http://100.100.100.6/#SN_CDN" target="_blank" class="sn-c-btn sn-c-btn-red">🚀 Open CDN Server</a>
-                            <a href="https://t.me/+Z1HSzcUk_OViM2E1" target="_blank" class="sn-c-btn sn-c-btn-blue">🎬 Movies Request</a>
+                            <a href="${fileUrl}" target="_blank" rel="noopener noreferrer" class="sn-c-btn sn-c-btn-red">🚀 Open CDN Server</a>
+                            <a href="${grpUrl}" target="_blank" rel="noopener noreferrer" class="sn-c-btn sn-c-btn-blue">💬 Telegram Group</a>
+                            <a href="${chUrl}" target="_blank" rel="noopener noreferrer" class="sn-c-btn sn-c-btn-purple">📢 Telegram Channel</a>
                         </div>
                     </div>
 
-                    <!-- Slide 2: Direct Download -->
                     <div class="sn-c-slide">
                         <h4 class="sn-c-slide-title">⚡ আল্ট্রা-স্পিড ডাউনলোড | Direct Download</h4>
                         <p class="sn-c-slide-desc">
                             আপনার পছন্দের মিডিয়া সরাসরি আইডিএম বা ডাউনলোড ম্যানেজার দিয়ে ফুল স্পিডে ডাউনলোড করতে আমাদের ফাইল সার্ভার পোর্টাল ওপেন করুন।
                         </p>
                         <div class="sn-c-actions">
-                            <a href="http://100.100.100.6/#SN_CDN" target="_blank" class="sn-c-btn sn-c-btn-red">⚡ Download Portal</a>
-                            <a href="https://t.me/+Z1HSzcUk_OViM2E1" target="_blank" class="sn-c-btn sn-c-btn-blue">🎬 Movies Request</a>
+                            <a href="${fileUrl}" target="_blank" rel="noopener noreferrer" class="sn-c-btn sn-c-btn-red">⚡ Download Portal</a>
+                            <a href="${grpUrl}" target="_blank" rel="noopener noreferrer" class="sn-c-btn sn-c-btn-blue">💬 Telegram Group</a>
                         </div>
                     </div>
 
-                    <!-- Slide 3: Movies Request -->
                     <div class="sn-c-slide">
-                        <h4 class="sn-c-slide-title">🎬 মুভি ও সিরিজ রিকুয়েস্ট | Movies Request</h4>
+                        <h4 class="sn-c-slide-title">🎬 মুভি ও সিরিজ রিকুয়েস্ট | Telegram Community</h4>
                         <p class="sn-c-slide-desc">
-                            আপনার পছন্দের কোনো মুভি বা ওয়েব সিরিজ সার্ভারে খুঁজে না পেলে আমাদের অফিসিয়াল গ্রুপে সরাসরি রিকুয়েস্ট জমা দিন।
+                            নতুন মুভি/সিরিজ রিকুয়েস্ট করতে গ্রুপে এবং তাৎক্ষণিক আপডেট পেতে আমাদের অফিসিয়াল চ্যানেলে জয়েন করুন।
                         </p>
                         <div class="sn-c-actions">
-                            <a href="https://t.me/+Z1HSzcUk_OViM2E1" target="_blank" class="sn-c-btn sn-c-btn-blue">🎬 Movies Request</a>
+                            <a href="${grpUrl}" target="_blank" rel="noopener noreferrer" class="sn-c-btn sn-c-btn-blue">💬 Telegram Group</a>
+                            <a href="${chUrl}" target="_blank" rel="noopener noreferrer" class="sn-c-btn sn-c-btn-purple">📢 Telegram Channel</a>
                         </div>
                     </div>
                 </div>
@@ -491,61 +556,20 @@
         `;
 
         mainDetailButtons.insertAdjacentHTML("afterend", cardHtml);
-
         window.snCurrentSlide = 0;
-        window.snCarouselGo = function(idx) {
-            goToSlide(idx);
-            window.snCurrentSlide = currentSlide;
-        };
-        window.snResetProgress = resetProgress;
-        window.snProgressTimer = progressTimer;
-        
         resetProgress();
         return true;
     }
 
-    let activeObserver = null;
-    let fallbackInterval = null;
-
-    function startWatcher(e) {
-        if (!isItemDetailPage(e)) return;
-
-        if (initCarouselCard()) return;
-
-        if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
-        if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
-
-        let attempts = 0;
-        const maxAttempts = 50;
-
-        activeObserver = new MutationObserver(function () {
-            attempts++;
-            if (initCarouselCard() || attempts >= maxAttempts) {
-                if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
-                if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
-            }
-        });
-
-        activeObserver.observe(document.body, { childList: true, subtree: true });
-
-        fallbackInterval = setInterval(function () {
-            attempts++;
-            if (initCarouselCard() || attempts >= maxAttempts) {
-                if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
-                if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
-            }
-        }, 120);
-    }
-
-    document.addEventListener("viewbeforeshow", startWatcher);
-    document.addEventListener("viewshow", startWatcher);
-    window.addEventListener("hashchange", function () { startWatcher(); });
-    window.addEventListener("popstate", function () { startWatcher(); });
+    document.addEventListener("viewbeforeshow", function (e) { startWatcher(e, initCarouselCard); });
+    document.addEventListener("viewshow", function (e) { startWatcher(e, initCarouselCard); });
+    window.addEventListener("hashchange", function () { startWatcher(null, initCarouselCard); });
+    window.addEventListener("popstate", function () { startWatcher(null, initCarouselCard); });
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", function () { startWatcher(); });
+        document.addEventListener("DOMContentLoaded", function () { startWatcher(null, initCarouselCard); });
     } else {
-        startWatcher();
+        startWatcher(null, initCarouselCard);
     }
 })();
 </script>

@@ -56,8 +56,10 @@
 - **External Player HUD (`emby-player/v2`):**
   - Synced live `crx` SPA lifecycle observer (`getMainDetailButtons`, `scheduleMount`, `initObserver`, `getCurrentItemId`) so player buttons reliably re-mount across Season/Episode transitions.
   - Added `sn-toast-error` alerts, unified `try...catch` click error handling, `:focus-visible` rings, null-safe `ApiClient` guards, and wider grid cells (`156px` min) so player names never clip.
-- **VIP Notice & Cyber-Aurora Login UI (`text_sider/VIP Notice & Login UI.html`):**
-  - Uploaded the full live-tested VIP Notice card, 1st-position **Top Login Notice Strip** (`#sn-login-top-strip` above user cards on Visual Login), Cyber-Aurora Login hero banner, ISP access alert, Direct Download button, Views pill, and Cinematic Detail Action Buttons with an easy top-of-file `window.SN_UI_CONFIG` editor and CSS `@import` fix.
+- **Text Sider Suite Complete Upgrade (`text_sider/` — All 7 Templates + `demo.html`):**
+  - Added top-of-file `SN_*_CONFIG` blocks across all 7 HTML modules (`VIP Notice & Login UI`, `Aurora Glass`, `Cyber Neon`, `Multi-Slide Carousel`, `No Slider`, `Slider Ticker`, `Warning Box`) for 1-line link/text customization.
+  - Updated all templates with Emby `4.10.3.0+` `.itemView` active-page selectors, Google Font `'Hind Siliguri'` `@import`, `:focus-visible` focus rings, `@media (prefers-reduced-motion: reduce)`, `Telegram Group` + `Telegram Channel` + `SN File Server` CTAs, and `rel="noopener noreferrer"` security.
+  - Fixed `Multi-Slide Carousel` hover-pause timer sync and upgraded [`text_sider/demo.html`](text_sider/demo.html) into a 7-template interactive studio with 1-click full production code export.
 - **Core Fixes & Cleanup:**
   - Fixed RequireJS `playbackManager` crash in `playlistener` and restored `morelistener` across V1, V2, and V3 scripts; fixed `ApiClient.serverId()` safety check in `Jellyfin/jellyfin/main.js`.
   - Upgraded `home-swiper-v2/home_rating with year.js` to Cyber-Glass UI, updated Bengali copy in `text_sider/`, updated `screenshots/screenshot1.png`, and removed obsolete files.
@@ -100,7 +102,15 @@ Emby-Home-Swiper-UI/
 ├── emby-player/v2/
 │   └── emby_launch_player.js    # 🎬 Cyber-Glass External Player HUD (Offline SVGs)
 ├── Jellyfin/                    # 🍇 Jellyfin Web theme, main.js & script.sh
-├── text_sider/                  # 📢 VIP Notice, Cyber-Aurora Login UI & 6 templates + demo.html
+├── text_sider/                  # 📢 All 7 Announcement/Login HTML Templates + demo.html
+│   ├── VIP Notice & Login UI.html
+│   ├── Text Aurora Glass Box.html
+│   ├── Text Cyber Neon Slider.html
+│   ├── Text Multi-Slide Carousel.html
+│   ├── Text No Slider Box.html
+│   ├── Text Slider Box.html
+│   ├── Text Warning Box.html
+│   └── demo.html                # 🎨 7-Template Interactive Preview & Code Studio
 ├── screenshots/screenshot1.png  # 📸 UI Preview
 ├── download-homejs.bat          # 🪟 Windows 1-Click Installer
 └── setup-swiper.sh              # 🐧 Linux / Docker 1-Click Installer
@@ -142,7 +152,8 @@ Emby-Home-Swiper-UI/
      - `vipNotice`: Change `titleBn`, `titleEn`, `statusBadge`, `messageBn`, `messageEn`, `fileServerUrl`, `telegramGroupUrl`, `telegramChannelUrl`.
      - `detailEnhancements`: Set `enableDownloadButton` / `enableHitCounter` to `true` or `false`.
      - To change login background/button colors, edit `body.sn-login-active` and `.sn-login-hero-card` inside `<style>`.
-- **Other Text Sider Cards (`text_sider/`):** Open any `.html` card template in [`text_sider/`](text_sider/) (or preview in [`text_sider/demo.html`](text_sider/demo.html)) and paste its `<style>` + `<script>` blocks before `</body>` in `dashboard-ui/index.html`.
+- **All 7 `text_sider/` Templates + Interactive Studio ([`text_sider/demo.html`](text_sider/demo.html)):**
+  - Open [`text_sider/demo.html`](text_sider/demo.html) in any browser to preview all 7 cards across Desktop/Tablet/Mobile and click **Copy Production Code**, or open any individual `.html` file in [`text_sider/`](text_sider/) to customize its top `SN_*_CONFIG` block and paste before `</body>` in `dashboard-ui/index.html`.
 - **Jellyfin Web (`10.8.x – 10.11.x+`):** Copy [`Jellyfin/jellyfin/`](Jellyfin/jellyfin/) to your Jellyfin web root (`jellyfin-crx/`) or run [`Jellyfin/script.sh`](Jellyfin/script.sh).
 - **Tampermonkey / Violentmonkey:**
   ```javascript
